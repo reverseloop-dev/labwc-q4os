@@ -99,7 +99,7 @@ tutto e scegliere ogni volta l'ambiente che preferisci.
   simile a Windows. È la scelta giusta se arrivi da Windows, se ti trovi meglio
   con un'interfaccia tradizionale o se vuoi restare fedele al desktop Q4OS.
   L'installer può aggiungere **LookSwitcher** (solo per Trinity) per cambiarne
-  i temi in un clic.
+  i temi in un clic e scaricare **XPq4** per il look Windows.
 - **Labwc** è la sessione Wayland di questo progetto: compositor minimale,
   **massima reattività**, poche distrazioni e consumo ridotto di CPU, RAM e
   GPU. È pensata per chi vuole un desktop moderno ed essenziale, soprattutto su
@@ -671,7 +671,7 @@ separato e di terze parti: <https://xpq4.sourceforge.io/>.
 Se sul sistema è presente **Trinity** (la sessione classica di Q4OS), dopo la
 scelta della shell l'installer chiede se installare **LookSwitcher**, il
 selettore di temi del desktop Q4OS Trinity
-([q4os-trinity/q4os-desktop](https://github.com/q4os-trinity/q4os-desktop)),
+([sito Q4OS](https://www.q4os.org/) · [q4os-trinity/q4os-desktop](https://github.com/q4os-trinity/q4os-desktop)),
 con una breve descrizione. **Riguarda solo Trinity e non modifica labwc**, che
 continua a usare i suoi tre temi blu/rosso/verde.
 
@@ -679,6 +679,14 @@ continua a usare i suoi tre temi blu/rosso/verde.
 - se i repository Q4OS non lo forniscono, nessuna modifica e avviso;
 - `--lookswitcher` / `--no-lookswitcher` per non ricevere la domanda;
 - la domanda viene saltata se Trinity non è installato o con `--skip-apt`.
+
+In aggiunta l'installer può scaricare e avviare **XPq4**, il progetto separato
+che porta il look di Windows su Q4OS Trinity
+([sito ufficiale](https://xpq4.sourceforge.io/) ·
+[codice su SourceForge](https://sourceforge.net/p/xpq4/code/) ·
+[mirror GitHub](https://github.com/pm427276/xpq4)). Viene salvato in
+`~/Downloads/setup_xpq4-trinity_5.6-a1.qsi` e avviato l'installer grafico
+ufficiale; flag `--xpq4` / `--no-xpq4`.
 
 ---
 
@@ -721,6 +729,7 @@ cd labwc-q4os
 | `--touch` / `--no-touch` | Installa o esclude tastiera su schermo e gesti touch |
 | `--shell waybar\|noctalia` | Barra/launcher: Waybar+Fuzzel (default) o Noctalia v5 |
 | `--lookswitcher` / `--no-lookswitcher` | Selettore temi LookSwitcher per Trinity (solo Trinity) |
+| `--xpq4` / `--no-xpq4` | Scarica e avvia XPq4 (tema Windows per Trinity) |
 | `--browser chromium\|firefox\|both\|none` | Sceglie uno o entrambi i browser e le estensioni |
 | `--chromium` / `--firefox` | Scorciatoie per `--browser chromium` / `firefox` |
 | `--no-chromium` / `--no-browser` | Nessun browser (compatibilità) |
@@ -741,8 +750,7 @@ cd labwc-q4os
 
 **Tutte le domande sono all'inizio**, prima di `sudo` e di qualsiasi modifica.
 Nelle installazioni normali, se c'è un display, le scelte di installazione
-(browser, shell, zram, swappiness, touchscreen, LookSwitcher, qpdfview,
-qpdfview) si fanno in un **wizard GTK**: pagine colorate, checkbox e pulsanti Indietro/Avanti; la shell completa con le
+(browser, shell, zram, swappiness, touchscreen, LookSwitcher, XPq4, qpdfview) si fanno in un **wizard GTK**: pagine colorate, checkbox e pulsanti Indietro/Avanti; la shell completa con le
 domande rimanenti. Con `--yes`, `--quick` o qualsiasi flag esplicito la GUI
 non viene aperta. Per saltarla anche in modalità grafica:
 `LABWC_Q4OS_NO_GUI=1`. Dopo il riepilogo parte l'installazione con le scelte
@@ -766,8 +774,8 @@ aggiornare?”*:
    persistenti in `/etc/sysctl.d/99-labwc-performance.conf`.
 4. **touchscreen** — se il PC ha un pannello touch, installa tastiera su
    schermo e gesti (default sì se viene rilevato).
-5. **LookSwitcher** — solo se Trinity è installato: selettore di temi per la
-   sessione Trinity; non tocca labwc.
+5. **LookSwitcher / XPq4** — solo se Trinity è installato: selettore di temi e
+   installer XPq4 per il look Windows; non toccano labwc.
 6. **shell desktop** — Waybar + Fuzzel (default, leggero) oppure Noctalia v5
    (shell integrata, più risorse; repository APT di terze parti).
 7. **display manager** — solo se è attivo TDM: propone SDDM per rendere
@@ -1204,7 +1212,7 @@ testo ci sono tre pulsanti:
 L'aggiornamento è **interattivo**: `labwc-update-run` apre Terminator (o foot,
 x-terminal-emulator, konsole) ed esegue subito
 `curl -fsSL .../bootstrap.sh | bash`. L'installer **rifà tutte le domande**
-(tema, shell Waybar/Fuzzel o Noctalia, touchscreen, LookSwitcher, SDDM), quindi
+(tema, shell Waybar/Fuzzel o Noctalia, touchscreen, LookSwitcher, XPq4, SDDM), quindi
 le nuove scelte vengono applicate. Il terminale resta aperto alla fine per
 leggere eventuali errori.
 
@@ -1912,18 +1920,18 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.10) | **72** |
-| Voci/interventi totali nel CHANGELOG | **230** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.11) | **73** |
+| Voci/interventi totali nel CHANGELOG | **231** |
 | Bug corretti | **10** |
 | Nuove funzioni | **24** |
 | Migliorie e ottimizzazioni | **8** |
 | Interventi su temi e interfaccia | **53** |
-| Interventi su installer e compatibilità | **99** |
+| Interventi su installer e compatibilità | **100** |
 | Interventi su documentazione | **9** |
 | Altro / note tecniche e manutenzione | **27** |
 | Script nel repository | **59** |
 | File nel repository (esclusi `.specify/` e `.opencode/`) | **149** |
-| Righe di script (Bash e Python) | **18.069** |
+| Righe di script (Bash e Python) | **18.142** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo

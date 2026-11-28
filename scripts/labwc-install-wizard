@@ -120,6 +120,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--touch", default="0")
     parser.add_argument("--lookswitcher", default="0")
     parser.add_argument("--lookswitcher-available", default="0")
+    parser.add_argument("--xpq4", default="0")
+    parser.add_argument("--xpq4-available", default="0")
     parser.add_argument("--qpdfview", default="1")
     parser.add_argument("--freetube", default="1")
     parser.add_argument("--sddm", default="0")
@@ -389,9 +391,18 @@ def main() -> int:
         look_card = card("TRINITY")
         look_check = check("Installa LookSwitcher per la sessione Trinity", bool_arg(args.lookswitcher))
         look_card.pack_start(look_check, False, False, 0)
+        xpq4_check = check(
+            "Scarica XPq4 (tema Windows per Trinity, installer ufficiale)",
+            bool_arg(args.xpq4),
+        )
+        if bool_arg(args.xpq4_available):
+            look_card.pack_start(xpq4_check, False, False, 0)
+        else:
+            xpq4_check = None
         touch_page.pack_start(look_card, False, False, 0)
     else:
         look_check = None
+        xpq4_check = None
     add_page("touch", "Touchscreen", touch_scroll)
 
     # --- extra applications ----------------------------------------------
@@ -534,6 +545,8 @@ def main() -> int:
         ]
         if look_check is not None:
             lines.append(f"LookSwitcher: {yes if look_check.get_active() else no}")
+        if xpq4_check is not None:
+            lines.append(f"XPq4: {yes if xpq4_check.get_active() else no}")
         if sddm_check is not None:
             lines.append(f"SDDM: {yes if sddm_check.get_active() else no}")
         if remove_check.get_parent() is not None and remove_check.get_active():
@@ -575,6 +588,7 @@ def main() -> int:
             f"GRUB={1 if grub_check is not None and grub_check.get_active() else 0}",
             f"TOUCH={1 if touch_check.get_active() else 0}",
             f"LOOKSWITCHER={1 if look_check is not None and look_check.get_active() else 0}",
+            f"XPQ4={1 if xpq4_check is not None and xpq4_check.get_active() else 0}",
             f"QPDFVIEW={1 if pdf_check.get_active() else 0}",
             f"FREETUBE={1 if pipe_check.get_active() else 0}",
             f"THEME={selected_theme()}",

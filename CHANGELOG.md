@@ -2,6 +2,15 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.11]
+
+- **XPq4**: oltre a LookSwitcher, l'installer può scaricare e avviare
+  l'installer ufficiale XPq4 per Trinity
+  (https://xpq4.sourceforge.io/setup_xpq4-trinity_5.6-a1.qsi), con casella nel
+  wizard, domanda nel terminale e flag `--xpq4` / `--no-xpq4`.
+- README: sezione LookSwitcher/XPq4 con sito, codice SourceForge e mirror
+  GitHub di XPq4; aggiunti i link Q4OS/GitHub per LookSwitcher.
+
 ## [1.28.10]
 
 - **Logout senza schermo nero**: `Esci dalla sessione` non usa più

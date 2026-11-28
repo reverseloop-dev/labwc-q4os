@@ -50,6 +50,7 @@ ENABLE_SWAPPINESS=""
 ENABLE_GRUB_1S=""
 ENABLE_TOUCH=""
 WANT_LOOKSWITCHER=""
+WANT_XPQ4=""
 WANT_BROWSER=""
 REMOVE_BROWSER=""
 GUI_CHOICES=0
@@ -86,6 +87,8 @@ Opzioni:
   --no-touch          Disattiva la configurazione touchscreen
   --lookswitcher      Installa LookSwitcher, selettore temi per Trinity (solo Trinity)
   --no-lookswitcher   Non proporre/installare LookSwitcher
+  --xpq4              Scarica e avvia XPq4 (tema Windows per Trinity)
+  --no-xpq4           Non proporre/installare XPq4
   --browser NOME      Browser: chromium|firefox|both|none (default: chromium)
   --chromium          Scegli Chromium (web app, Chrome Web Store; piu' RAM)
   --firefox           Scegli Firefox ESR (leggero, privacy; meno RAM)
@@ -142,6 +145,8 @@ while [ "$#" -gt 0 ]; do
         --no-touch) ENABLE_TOUCH=0; shift ;;
         --lookswitcher) WANT_LOOKSWITCHER=1; shift ;;
         --no-lookswitcher) WANT_LOOKSWITCHER=0; shift ;;
+        --xpq4) WANT_XPQ4=1; shift ;;
+        --no-xpq4) WANT_XPQ4=0; shift ;;
         --browser)
             [ "$#" -ge 2 ] || die "--browser richiede un valore (chromium|firefox|none)"
             WANT_BROWSER="$2"; shift 2 ;;
@@ -184,7 +189,7 @@ if [ -n "$WANT_SHELL" ]; then
     esac
 fi
 
-if [ -n "$THEME$ENABLE_ZRAM$ENABLE_SWAPPINESS$ENABLE_GRUB_1S$ENABLE_TOUCH$WANT_LOOKSWITCHER$WANT_SHELL$WANT_SDDM$XKB_LAYOUT$WANT_BROWSER$WANT_QPDFVIEW$WANT_FREETUBE$SWAPPINESS_VALUE" ]; then
+if [ -n "$THEME$ENABLE_ZRAM$ENABLE_SWAPPINESS$ENABLE_GRUB_1S$ENABLE_TOUCH$WANT_LOOKSWITCHER$WANT_XPQ4$WANT_SHELL$WANT_SDDM$XKB_LAYOUT$WANT_BROWSER$WANT_QPDFVIEW$WANT_FREETUBE$SWAPPINESS_VALUE" ]; then
     PARAM_FLAGS=1
 fi
 
@@ -373,6 +378,8 @@ load_saved_options() {
     case "$value" in 0|1) ENABLE_TOUCH="$value" ;; esac
     value="$(option_value LOOKSWITCHER || true)"
     case "$value" in 0|1) WANT_LOOKSWITCHER="$value" ;; esac
+    value="$(option_value XPQ4 || true)"
+    case "$value" in 0|1) WANT_XPQ4="$value" ;; esac
     value="$(option_value ZRAM || true)"
     case "$value" in 0|1) ENABLE_ZRAM="$value" ;; esac
     value="$(option_value SWAPPINESS_ENABLED || true)"
@@ -565,6 +572,7 @@ run_install_wizard() {
         --zram 1 --swappiness 1 --touch "$touch_now" \
         --grub "${ENABLE_GRUB_1S:-0}" --grub-available "$grub_available" \
         --lookswitcher "$look_default" --lookswitcher-available "$trinity_here" \
+        --xpq4 "${WANT_XPQ4:-0}" --xpq4-available "$trinity_here" \
         --qpdfview 1 --freetube 1 \
         --sddm "$sddm_default" --sddm-available "$sddm_available" \
         --chromium-installed "$chromium_here" --firefox-installed "$firefox_here"
@@ -582,6 +590,7 @@ apply_wizard_output() {
             GRUB) case "$value" in 0|1) ENABLE_GRUB_1S="$value" ;; esac ;;
             TOUCH) case "$value" in 0|1) ENABLE_TOUCH="$value" ;; esac ;;
             LOOKSWITCHER) case "$value" in 0|1) WANT_LOOKSWITCHER="$value" ;; esac ;;
+            XPQ4) case "$value" in 0|1) WANT_XPQ4="$value" ;; esac ;;
             QPDFVIEW) case "$value" in 0|1) WANT_QPDFVIEW="$value" ;; esac ;;
             FREETUBE) case "$value" in 0|1) WANT_FREETUBE="$value" ;; esac ;;
             THEME) THEME="$value" ;;
@@ -904,6 +913,25 @@ if [ "$WANT_LOOKSWITCHER" -eq 1 ] && [ "$trinity_present" -eq 1 ]; then
     info "LookSwitcher: verra' installato per Trinity; labwc continua a usare i suoi tre temi."
 elif [ "$trinity_present" -eq 0 ]; then
     WANT_LOOKSWITCHER=0
+fi
+
+# XPq4: progetto separato (tema Windows per Trinity), installer .qsi.
+if [ -z "$WANT_XPQ4" ]; then
+    if [ "$trinity_present" -eq 0 ]; then
+        WANT_XPQ4=0
+    elif [ "$ASSUME_YES" -eq 1 ]; then
+        WANT_XPQ4=0
+    else
+        note "XPq4 è un progetto separato per il look Windows: https://xpq4.sourceforge.io/"
+        if ask_yes_no "Scaricare e avviare XPq4 (tema Windows per Trinity)?" no; then
+            WANT_XPQ4=1
+        else
+            WANT_XPQ4=0
+        fi
+    fi
+fi
+if [ "$WANT_XPQ4" -eq 1 ] && [ "$trinity_present" -eq 0 ]; then
+    WANT_XPQ4=0
 fi
 
 # Shell desktop: Waybar + Fuzzel (default) oppure Noctalia v5.
@@ -2092,6 +2120,33 @@ backup_tree "$APPDATA/labwc-update-gui.desktop" "config/applications/labwc-updat
 backup_tree "$APPDATA/labwc-preferences.desktop" "config/applications/labwc-preferences.desktop"
 backup_tree "$APPDATA/labwc-sysinfo.desktop" "config/applications/labwc-sysinfo.desktop"
 
+# XPq4: scarica l'installer ufficiale e lo avvia (GUI). Non blocca lo script.
+install_xpq4() {
+    local url="https://xpq4.sourceforge.io/setup_xpq4-trinity_5.6-a1.qsi"
+    local dest="$HOME/Downloads/setup_xpq4-trinity_5.6-a1.qsi"
+    mkdir -p "$HOME/Downloads" 2>/dev/null || true
+    if ! command -v curl >/dev/null 2>&1; then
+        warn "XPq4: curl non disponibile, scaricalo da $url"
+        return 1
+    fi
+    log "Download XPq4 (installer Trinity)..."
+    if ! curl -fL --proto '=https' --proto-redir '=https' --max-time 300 \
+        -o "$dest" "$url"; then
+        warn "XPq4: download non riuscito ($url)"
+        return 1
+    fi
+    chmod 0755 "$dest" 2>/dev/null || true
+    ok "XPq4 salvato in $dest"
+    if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
+        setsid -f "$dest" >/dev/null 2>&1 ||
+            warn "XPq4: avvio automatico non riuscito, aprilo da $dest"
+        info "XPq4: segui la finestra dell'installer per completare."
+    else
+        info "XPq4: avvia l'installer da $dest (serve la sessione grafica)."
+    fi
+    return 0
+}
+
 configure_grub_timeout() {
     local grub_cmd=""
     # Opt-in esplicito (default No): GRUB_TIMEOUT=1 con backup del file
@@ -2534,6 +2589,9 @@ install -m 0644 "$REPO_DIR/configs/labwc/environment" "$CONFIG/labwc/environment
 configure_keyboard
 configure_touchscreen
 configure_grub_timeout
+if [ "${WANT_XPQ4:-0}" -eq 1 ]; then
+    install_xpq4 || true
+fi
 configure_bluetooth_policy
 install_battery_addons
 
@@ -3130,6 +3188,7 @@ sudo tee "$INSTALL_OPTIONS" >/dev/null <<EOF
 SHELL=$WANT_SHELL
 TOUCH=$ENABLE_TOUCH
 LOOKSWITCHER=$WANT_LOOKSWITCHER
+XPQ4=$WANT_XPQ4
 ZRAM=$ENABLE_ZRAM
 SWAPPINESS_ENABLED=$ENABLE_SWAPPINESS
 SWAPPINESS_VALUE=$SWAPPINESS_VALUE
