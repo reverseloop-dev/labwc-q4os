@@ -1037,6 +1037,25 @@ sudo dpkg-reconfigure keyboard-configuration
 
 ---
 
+## Risparmio energetico (TLP)
+
+L’installer installa e abilita **TLP** (`tlp`, `tlp-rdw`) sui portatili, se non
+è già presente un altro gestore (`power-profiles-daemon`, `auto-cpufreq`).
+TLP è un servizio **systemd di sistema**: resta attivo anche in **Cage**, dove
+labwc è chiuso, e non viene fermato dal cambio di sessione.
+
+Controllo rapido:
+
+```bash
+systemctl is-active tlp
+sudo tlp-stat -s     # stato, modalità battery/AC
+sudo tlp-stat -b     # batteria e soglie di ricarica
+sudo tlp-stat -p     # CPU, governor, EPP
+```
+
+Se un altro gestore energetico è installato, TLP non viene toccato: due
+gestori insieme si sovrascriverebbero a vicenda.
+
 ## ZRAM — memoria compressa
 
 Pannello grafico: tasto destro → **TOOL reverseloop** → **ZRAM — memoria
