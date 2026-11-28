@@ -956,8 +956,6 @@ riaprilo per vedere subito le nuove icone.
 
 ## Menu del tasto destro
 
-![Menu TOOL reverseloop, elenco completo](preview/menu-tool.png)
-
 Il menu e' generato dinamicamente da `scripts/render-menu.py` leggendo i file
 `.desktop` installati:
 
