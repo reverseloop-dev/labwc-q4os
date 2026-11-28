@@ -446,9 +446,10 @@ if [ "$ASSUME_YES" -eq 0 ] && [ -z "$QUICK_UPDATE" ] && [ "$PARAM_FLAGS" -eq 0 ]
     if [ "${LABWC_Q4OS_NO_GUI:-0}" != "1" ]; then
         quick_gui="$(gui_quick_prompt 2>/dev/null)" || true
     fi
+    quick_grub="$(printf '%s\n' "$quick_gui" | sed -n 's/^GRUB=//p' | head -n1)"
     case "$quick_gui" in
-        QUICK=1) QUICK_UPDATE=1 ;;
-        QUICK=0) QUICK_UPDATE=0 ;;
+        QUICK=1*) QUICK_UPDATE=1 ;;
+        QUICK=0*) QUICK_UPDATE=0 ;;
         *)
             note "Sì: riapri le scelte. No: usa le opzioni salvate e aggiorna subito."
             if ask_yes_no "Vuoi modificare i parametri prima di aggiornare? (No = usa le opzioni salvate e aggiorna subito)" no; then
@@ -470,6 +471,9 @@ if [ "$QUICK_UPDATE" = "1" ]; then
 elif [ "$QUICK_UPDATE" = "0" ]; then
     info "Modalità configurazione: tutte le domande verranno proposte."
 fi
+case "${quick_grub:-}" in
+    0|1) ENABLE_GRUB_1S="$quick_grub" ;;
+esac
 
 normalize_theme() {
     case "${1,,}" in
@@ -532,6 +536,10 @@ run_install_wizard() {
     fi
     local shell_default="${WANT_SHELL:-waybar}"
     local look_default="${WANT_LOOKSWITCHER:-0}"
+    local grub_available=0
+    if [ -r /etc/default/grub ] && command -v update-grub >/dev/null 2>&1; then
+        grub_available=1
+    fi
     local sddm_default=0
     if [ "$sddm_available" -eq 1 ]; then sddm_default=1; fi
     local trinity_here=0
@@ -545,6 +553,7 @@ run_install_wizard() {
         --keyboard "${XKB_LAYOUT:-$DETECTED_LAYOUT}" \
         --browser "$browser_default" --shell "$shell_default" \
         --zram 1 --swappiness 1 --touch "$touch_now" \
+        --grub "${ENABLE_GRUB_1S:-0}" --grub-available "$grub_available" \
         --lookswitcher "$look_default" --lookswitcher-available "$trinity_here" \
         --qpdfview 1 --freetube 1 \
         --sddm "$sddm_default" --sddm-available "$sddm_available" \
@@ -560,6 +569,7 @@ apply_wizard_output() {
             SHELL) case "$value" in waybar|noctalia) WANT_SHELL="$value" ;; esac ;;
             ZRAM) case "$value" in 0|1) ENABLE_ZRAM="$value" ;; esac ;;
             SWAPPINESS) case "$value" in 0|1) ENABLE_SWAPPINESS="$value" ;; esac ;;
+            GRUB) case "$value" in 0|1) ENABLE_GRUB_1S="$value" ;; esac ;;
             TOUCH) case "$value" in 0|1) ENABLE_TOUCH="$value" ;; esac ;;
             LOOKSWITCHER) case "$value" in 0|1) WANT_LOOKSWITCHER="$value" ;; esac ;;
             QPDFVIEW) case "$value" in 0|1) WANT_QPDFVIEW="$value" ;; esac ;;
@@ -583,8 +593,13 @@ gui_quick_prompt() {
         nordic-cobalt|muted-crimson|sage-emerald) ;;
         *) quick_theme="nordic-cobalt" ;;
     esac
+    local grub_available=0
+    if [ -r /etc/default/grub ] && command -v update-grub >/dev/null 2>&1; then
+        grub_available=1
+    fi
     python3 "$REPO_DIR/scripts/labwc-install-wizard" --quick-prompt \
-        --theme "$quick_theme" --themes-dir "$REPO_DIR/configs/themes"
+        --theme "$quick_theme" --themes-dir "$REPO_DIR/configs/themes" \
+        --grub "${ENABLE_GRUB_1S:-0}" --grub-available "$grub_available"
 }
 
 # -----------------------------------------------------------------------------

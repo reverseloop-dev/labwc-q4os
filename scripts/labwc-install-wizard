@@ -105,6 +105,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--shell", default="waybar")
     parser.add_argument("--zram", default="1")
     parser.add_argument("--swappiness", default="1")
+    parser.add_argument("--grub", default="0")
+    parser.add_argument("--grub-available", default="0")
     parser.add_argument("--touch", default="0")
     parser.add_argument("--lookswitcher", default="0")
     parser.add_argument("--lookswitcher-available", default="0")
@@ -170,6 +172,13 @@ def main() -> int:
         quick.get_style_context().add_class("suggested")
         quick.set_can_default(True)
         modify = Gtk.Button(label="Modifica parametri")
+        grub_quick = None
+        if bool_arg(args.grub_available):
+            grub_quick = Gtk.CheckButton(
+                label="GRUB: attesa di 1 secondo all'avvio (menu con Esc)"
+            )
+            grub_quick.set_active(bool_arg(args.grub))
+            box.pack_start(grub_quick, False, False, 0)
         buttons.pack_end(modify, False, False, 0)
         buttons.pack_end(quick, False, False, 0)
         box.pack_end(buttons, False, False, 0)
@@ -192,6 +201,8 @@ def main() -> int:
         Gtk.main()
         if result["chosen"]:
             print(f"QUICK={result['quick']}")
+            if grub_quick is not None:
+                print(f"GRUB={1 if grub_quick.get_active() else 0}")
             return 0
         return 1
 
@@ -341,7 +352,17 @@ def main() -> int:
     swappiness_check = check("Ottimizza vm.swappiness e vfs_cache_pressure", bool_arg(args.swappiness))
     perf_card.pack_start(zram_check, False, False, 0)
     perf_card.pack_start(swappiness_check, False, False, 0)
+    grub_check = None
+    if bool_arg(args.grub_available):
+        grub_card = card("AVVIO")
+        grub_check = check(
+            "GRUB: attesa di 1 secondo all'avvio (menu ancora raggiungibile con Esc)",
+            bool_arg(args.grub),
+        )
+        grub_card.pack_start(grub_check, False, False, 0)
     perf_page.pack_start(perf_card, False, False, 0)
+    if grub_check is not None:
+        perf_page.pack_start(grub_card, False, False, 0)
     add_page("perf", "Prestazioni", perf_scroll)
 
     # --- touch / LookSwitcher page ---------------------------------------
@@ -492,6 +513,7 @@ def main() -> int:
             f"Shell: {'Noctalia v5' if selected_shell() == 'noctalia' else 'Waybar + Fuzzel'}",
             f"zram: {'sì' if zram_check.get_active() else 'no'}",
             f"Swappiness: {'sì' if swappiness_check.get_active() else 'no'}",
+            f"GRUB 1 secondo: {'sì' if grub_check is not None and grub_check.get_active() else 'no'}",
             f"Touchscreen: {'sì' if touch_check.get_active() else 'no'}",
             f"qpdfview: {'sì' if pdf_check.get_active() else 'no'}",
             f"FreeTube: {'sì' if pipe_check.get_active() else 'no'}",
@@ -538,6 +560,7 @@ def main() -> int:
             f"SHELL={selected_shell()}",
             f"ZRAM={1 if zram_check.get_active() else 0}",
             f"SWAPPINESS={1 if swappiness_check.get_active() else 0}",
+            f"GRUB={1 if grub_check is not None and grub_check.get_active() else 0}",
             f"TOUCH={1 if touch_check.get_active() else 0}",
             f"LOOKSWITCHER={1 if look_check is not None and look_check.get_active() else 0}",
             f"QPDFVIEW={1 if pdf_check.get_active() else 0}",

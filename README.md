@@ -146,14 +146,17 @@ un ambiente sobrio.**
   Sistema e diagnostica > Bluetooth* (o con `bluetoothctl`) resta acceso anche
   dopo il riavvio, e se lo spegni resta spento.
 - **GRUB** (solo se rispondi sì alla domanda, default no): attesa del menu di
-  avvio ridotta a **1 secondo**, con backup di `/etc/default/grub`.
+  avvio ridotta a **1 secondo**, con backup di `/etc/default/grub`. La domanda
+  è presente sia nell’installazione da terminale sia nel **wizard GTK**, e
+  anche nel prompt di **aggiornamento rapido** con GUI.
 - **Aggiornamenti interattivi**: controllo versione, popup di avviso con
-  chiusura dopo 15 s e aggiornamento nel terminale che rifà le domande.
+  chiusura dopo 15 s e aggiornamento nel terminale che rifà le domande; nel
+  prompt grafico puoi riconfermare l’attesa GRUB di 1 secondo.
 - zram e swappiness configurabili durante l'installazione.
 
 **In sintesi:** prima scegli se modificare i parametri; poi una piccola GUI
 con checkbox raccoglie le scelte di installazione (browser, shell, zram,
-swappiness, touchscreen, LookSwitcher, qpdfview). La shell
+swappiness, **GRUB a 1 secondo**, touchscreen, LookSwitcher, qpdfview). La shell
 completa con layout tastiera, display manager e tema. Poi parte
 l'installazione. Ogni domanda ha un flag corrispondente (`--keyboard`,
 `--zram`, `--touch`, `--lookswitcher`, `--shell`, `--sddm`, `--theme`,
@@ -1828,18 +1831,18 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.4) | **66** |
-| Voci/interventi totali nel CHANGELOG | **219** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.5) | **67** |
+| Voci/interventi totali nel CHANGELOG | **220** |
 | Bug corretti | **8** |
 | Nuove funzioni | **23** |
 | Migliorie e ottimizzazioni | **8** |
 | Interventi su temi e interfaccia | **50** |
-| Interventi su installer e compatibilità | **96** |
+| Interventi su installer e compatibilità | **97** |
 | Interventi su documentazione | **7** |
 | Altro / note tecniche e manutenzione | **27** |
 | Script nel repository | **55** |
 | File nel repository (esclusi `.specify/` e `.opencode/`) | **143** |
-| Righe di script (Bash e Python) | **17.242** |
+| Righe di script (Bash e Python) | **17.280** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo

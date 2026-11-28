@@ -2,6 +2,15 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.5]
+
+- **GRUB a 1 secondo anche nella GUI**: il wizard GTK ha la casella in
+  *Prestazioni → Avvio* e il prompt di **aggiornamento rapido** mostra lo stesso
+  interruttore. La scelta viene passata all’installer (`GRUB=`) e salvata in
+  `/etc/labwc-q4os/install-options`; il terminale non fa più una seconda
+  domanda quando il wizard ha già risposto. Restano validi `--grub-1s` e
+  `--no-grub-1s`.
+
 ## [1.28.4]
 
 - **Tema**: l'aggiornamento rapido e il cambio shell non riportano più il tema
