@@ -2,6 +2,14 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.6]
+
+- **GRUB anche in aggiornamento**: `update-grub` viene cercato anche in
+  `/usr/sbin` e `/sbin` (il PATH utente spesso non li contiene). Prima la
+  domanda “GRUB a 1 secondo” veniva saltata e la casella nel wizard restava
+  nascosta; ora compare sia nella nuova installazione sia scegliendo
+  “Modifica parametri” in un aggiornamento.
+
 ## [1.28.5]
 
 - **GRUB a 1 secondo anche nella GUI**: il wizard GTK ha la casella in

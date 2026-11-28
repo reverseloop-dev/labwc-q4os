@@ -1831,18 +1831,18 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.5) | **67** |
-| Voci/interventi totali nel CHANGELOG | **220** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.6) | **68** |
+| Voci/interventi totali nel CHANGELOG | **221** |
 | Bug corretti | **8** |
 | Nuove funzioni | **23** |
 | Migliorie e ottimizzazioni | **8** |
 | Interventi su temi e interfaccia | **50** |
-| Interventi su installer e compatibilità | **97** |
+| Interventi su installer e compatibilità | **98** |
 | Interventi su documentazione | **7** |
 | Altro / note tecniche e manutenzione | **27** |
 | Script nel repository | **55** |
 | File nel repository (esclusi `.specify/` e `.opencode/`) | **143** |
-| Righe di script (Bash e Python) | **17.280** |
+| Righe di script (Bash e Python) | **17.291** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo

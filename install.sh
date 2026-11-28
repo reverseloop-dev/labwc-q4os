@@ -419,6 +419,16 @@ load_saved_options() {
     return 0
 }
 
+grub_update_cmd() {
+    if command -v update-grub >/dev/null 2>&1; then
+        command -v update-grub
+    elif [ -x /usr/sbin/update-grub ]; then
+        printf '/usr/sbin/update-grub\n'
+    elif [ -x /sbin/update-grub ]; then
+        printf '/sbin/update-grub\n'
+    fi
+}
+
 # Ripristino: prima domanda dello script, default No. Solo se esiste un backup
 # e non si e' chiesto --restore/--no-restore o --yes.
 if [ "$RESTORE_REQUESTED" -eq 0 ] && [ "$NO_RESTORE_PROMPT" -eq 0 ] &&
@@ -537,7 +547,7 @@ run_install_wizard() {
     local shell_default="${WANT_SHELL:-waybar}"
     local look_default="${WANT_LOOKSWITCHER:-0}"
     local grub_available=0
-    if [ -r /etc/default/grub ] && command -v update-grub >/dev/null 2>&1; then
+    if [ -r /etc/default/grub ] && [ -n "$(grub_update_cmd)" ]; then
         grub_available=1
     fi
     local sddm_default=0
@@ -594,7 +604,7 @@ gui_quick_prompt() {
         *) quick_theme="nordic-cobalt" ;;
     esac
     local grub_available=0
-    if [ -r /etc/default/grub ] && command -v update-grub >/dev/null 2>&1; then
+    if [ -r /etc/default/grub ] && [ -n "$(grub_update_cmd)" ]; then
         grub_available=1
     fi
     python3 "$REPO_DIR/scripts/labwc-install-wizard" --quick-prompt \
@@ -830,7 +840,7 @@ info "vm.vfs_cache_pressure=50 mantiene in cache inode/dentry e riduce il lavoro
 if [ -z "$ENABLE_GRUB_1S" ]; then
     if [ "$ASSUME_YES" -eq 1 ]; then
         ENABLE_GRUB_1S=0
-    elif [ -r /etc/default/grub ] && command -v update-grub >/dev/null 2>&1; then
+    elif [ -r /etc/default/grub ] && [ -n "$(grub_update_cmd)" ]; then
         note "GRUB: 1 secondo di attesa prima dell'avvio (menu ancora raggiungibile con Esc)."
         if ask_yes_no "Abbassare a 1 secondo l'attesa della schermata GRUB in avvio?" no; then
             ENABLE_GRUB_1S=1
@@ -2071,6 +2081,7 @@ backup_tree "$APPDATA/labwc-preferences.desktop" "config/applications/labwc-pref
 backup_tree "$APPDATA/labwc-sysinfo.desktop" "config/applications/labwc-sysinfo.desktop"
 
 configure_grub_timeout() {
+    local grub_cmd=""
     # Opt-in esplicito (default No): GRUB_TIMEOUT=1 con backup del file
     # originale. Senza GRUB o senza update-grub non tocca nulla.
     [ "${ENABLE_GRUB_1S:-0}" -eq 1 ] || {
@@ -2093,11 +2104,12 @@ configure_grub_timeout() {
     if sudo sed -i -E 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=1/' /etc/default/grub; then
         grep -Eq '^GRUB_TIMEOUT=' /etc/default/grub ||
             printf 'GRUB_TIMEOUT=1\n' | sudo tee -a /etc/default/grub >/dev/null
-        if command -v update-grub >/dev/null 2>&1; then
-            if sudo update-grub >/dev/null 2>&1; then
+        grub_cmd="$(grub_update_cmd)"
+        if [ -n "$grub_cmd" ]; then
+            if sudo "$grub_cmd" >/dev/null 2>&1; then
                 ok "GRUB: attesa ridotta a 1 secondo."
             else
-                warn "GRUB: update-grub ha segnalato errori; controlla 'sudo update-grub'."
+                warn "GRUB: update-grub ha segnalato errori; controlla 'sudo $grub_cmd'."
             fi
         else
             warn "GRUB: update-grub non disponibile; esegui 'sudo update-grub' a mano."
