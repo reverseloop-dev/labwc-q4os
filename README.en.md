@@ -1,8 +1,14 @@
+<div align="center">
+<h3><em>Digital access is a right, not a luxury:<br>
+knowing how to adapt and bring an old PC back to life<br>
+means turning what seems obsolete<br>
+into a concrete opportunity<br>
+for those who cannot afford the new.</em></h3>
+</div>
+
 # labwc-q4os  
 
 🇮🇹 [Leggi in italiano](README.md)
-
-*A PC turned into a new opportunity.*
 
 **labwc-q4os is the “raise the dead” script:** it brings machines that would
 otherwise have been replaced back to a complete, fast and easy-to-manage Debian

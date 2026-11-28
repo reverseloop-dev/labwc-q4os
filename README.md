@@ -1,8 +1,14 @@
+<div align="center">
+<h3><em>L’accesso al digitale è un diritto, non un lusso:<br>
+saper adattare e far rinascere un vecchio PC<br>
+significa trasformare ciò che sembra superato<br>
+in un’opportunità concreta<br>
+per chi non può permettersi il nuovo.</em></h3>
+</div>
+
 # labwc-q4os  
 
 🇮🇹 **Italiano** · 🇬🇧 [Read this README in English](README.en.md)
-
-*Il PC in un’opportunità nuova.*
 
 **labwc-q4os è lo script “resuscita morti”:** riporta a un sistema Debian
 completo, veloce e amministrabile macchine che altrimenti sarebbero state
