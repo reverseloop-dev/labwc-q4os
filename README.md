@@ -142,6 +142,9 @@ un ambiente sobrio.**
   **TOOL reverseloop**, nelle stesse categorie del menu principale, e le
   chiamate duplicate (stesso programma, preferite, voci fisse) vengono
   eliminate: ogni app compare una sola volta.
+- **Q4OS Software Centre** nel menu **Sistema** anche in labwc, e menu
+  **auto-aggiornato** (`labwc-menu-watch`): VLC va subito in Multimedia, le voci
+  senza categoria in **Altre applicazioni**.
 - **Bluetooth** spento di default; se lo accendi da *TOOL reverseloop >
   Sistema e diagnostica > Bluetooth* (o con `bluetoothctl`) resta acceso anche
   dopo il riavvio, e se lo spegni resta spento.
@@ -896,6 +899,16 @@ Il menu e' generato dinamicamente da `scripts/render-menu.py` leggendo i file
    **Desktop 1–4**, **Schermo e monitor**, **Sessione**, **Sistema e
    diagnostica**. Così il menu resta corto e le ultime voci non vengono
    tagliate.
+
+Il menu si aggiorna **da solo**: `labwc-menu-watch` sorveglia le directory
+`.desktop` e, quando installi o rimuovi un’app, rigenera `menu.xml` e ricarica
+labwc. Per esempio VLC compare subito in **Multimedia**; un’app senza categoria
+nota finisce in **Altre applicazioni**.
+
+In **Sistema** è presente anche **Q4OS Software Centre** (il centro software
+grafico originale di Q4OS/Trinity, `/usr/bin/swcentre.exu`) quando installato:
+la sua voce `.desktop` è riservata a TDE, ma labwc la aggiunge comunque così
+puoi installare applicazioni graficamente.
 
 ### App nel menu, preferite e categorie
 
@@ -1831,18 +1844,18 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.6) | **68** |
-| Voci/interventi totali nel CHANGELOG | **221** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.7) | **69** |
+| Voci/interventi totali nel CHANGELOG | **224** |
 | Bug corretti | **8** |
-| Nuove funzioni | **23** |
+| Nuove funzioni | **24** |
 | Migliorie e ottimizzazioni | **8** |
-| Interventi su temi e interfaccia | **50** |
+| Interventi su temi e interfaccia | **52** |
 | Interventi su installer e compatibilità | **98** |
 | Interventi su documentazione | **7** |
 | Altro / note tecniche e manutenzione | **27** |
-| Script nel repository | **55** |
-| File nel repository (esclusi `.specify/` e `.opencode/`) | **143** |
-| Righe di script (Bash e Python) | **17.291** |
+| Script nel repository | **56** |
+| File nel repository (esclusi `.specify/` e `.opencode/`) | **147** |
+| Righe di script (Bash e Python) | **17.648** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo

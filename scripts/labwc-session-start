@@ -230,6 +230,13 @@ if [ -x "$HOME/.local/bin/labwc-battery-indicator" ]; then
     printf 'avviato: labwc-battery-indicator\n'
 fi
 
+# Menu aggiornato da solo quando installi/rimuovi applicazioni.
+if [ -x "$HOME/.local/bin/labwc-menu-watch" ]; then
+    setsid -f "$HOME/.local/bin/labwc-menu-watch" >>"$LOG" 2>&1 ||
+        printf 'avvio menu-watch non riuscito\n'
+    printf 'avviato: labwc-menu-watch\n'
+fi
+
 # Agenti di sistema
 command -v nm-applet >/dev/null 2>&1 && start_once nm-applet nm-applet --indicator
 command -v lxpolkit >/dev/null 2>&1 && start_once lxpolkit lxpolkit

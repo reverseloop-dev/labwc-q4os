@@ -58,16 +58,109 @@ def helper(name: str, args: str = "") -> str:
 
 CATEGORY_MAP = {
     "AudioVideo": "Multimedia",
+    "Audio": "Multimedia",
+    "Video": "Multimedia",
+    "Player": "Multimedia",
+    "Recorder": "Multimedia",
+    "Mixer": "Multimedia",
+    "Sequencer": "Multimedia",
+    "Tuner": "Multimedia",
+    "AudioVideoEditing": "Multimedia",
     "Development": "Sviluppo",
+    "IDE": "Sviluppo",
+    "GUIDesigner": "Sviluppo",
+    "WebDevelopment": "Sviluppo",
+    "Debugger": "Sviluppo",
+    "Profiling": "Sviluppo",
+    "RevisionControl": "Sviluppo",
+    "Building": "Sviluppo",
+    "Packaging": "Sviluppo",
     "Education": "Istruzione",
+    "Teaching": "Istruzione",
+    "Languages": "Istruzione",
     "Game": "Giochi",
+    "Amusement": "Giochi",
+    "BoardGame": "Giochi",
+    "BlocksGame": "Giochi",
+    "CardGame": "Giochi",
+    "KidsGame": "Giochi",
+    "LogicGame": "Giochi",
+    "RolePlaying": "Giochi",
+    "Shooter": "Giochi",
+    "Simulation": "Giochi",
+    "SportsGame": "Giochi",
+    "StrategyGame": "Giochi",
     "Graphics": "Grafica",
+    "2DGraphics": "Grafica",
+    "3DGraphics": "Grafica",
+    "VectorGraphics": "Grafica",
+    "RasterGraphics": "Grafica",
+    "Photography": "Grafica",
+    "Publishing": "Grafica",
+    "Scanning": "Grafica",
+    "ImageProcessing": "Grafica",
     "Network": "Internet",
+    "WebBrowser": "Internet",
+    "Email": "Internet",
+    "InstantMessaging": "Internet",
+    "IRCClient": "Internet",
+    "Feed": "Internet",
+    "FileTransfer": "Internet",
+    "P2P": "Internet",
+    "RemoteAccess": "Internet",
+    "Dialup": "Internet",
+    "Telephony": "Internet",
+    "VideoConference": "Internet",
     "Office": "Ufficio",
+    "WordProcessor": "Ufficio",
+    "Spreadsheet": "Ufficio",
+    "Presentation": "Ufficio",
+    "Database": "Ufficio",
+    "Finance": "Ufficio",
+    "FlowChart": "Ufficio",
+    "ProjectManagement": "Ufficio",
     "Science": "Scienza",
+    "Math": "Scienza",
+    "Astronomy": "Scienza",
+    "Biology": "Scienza",
+    "Chemistry": "Scienza",
+    "ComputerScience": "Scienza",
+    "DataVisualization": "Scienza",
+    "Economy": "Scienza",
+    "Electricity": "Scienza",
+    "Geography": "Scienza",
+    "Geology": "Scienza",
+    "History": "Scienza",
+    "Humanities": "Scienza",
+    "Literature": "Scienza",
+    "MedicalSoftware": "Scienza",
+    "NumericalAnalysis": "Scienza",
+    "ParallelComputing": "Scienza",
+    "Physics": "Scienza",
+    "Robotics": "Scienza",
+    "Spirituality": "Scienza",
+    "Sports": "Scienza",
     "Settings": "Impostazioni",
+    "DesktopSettings": "Impostazioni",
+    "HardwareSettings": "Impostazioni",
+    "PackageManager": "Impostazioni",
+    "Accessibility": "Impostazioni",
+    "Screensaver": "Impostazioni",
+    "Security": "Impostazioni",
     "System": "Sistema",
+    "FileSystem": "Sistema",
+    "Monitor": "Sistema",
+    "Shell": "Sistema",
     "Utility": "Accessori",
+    "Calculator": "Accessori",
+    "Clock": "Accessori",
+    "FileTools": "Accessori",
+    "FileManager": "Accessori",
+    "TerminalEmulator": "Accessori",
+    "Archiving": "Accessori",
+    "Compression": "Accessori",
+    "Print": "Accessori",
+    "Emulator": "Accessori",
 }
 
 CATEGORY_ORDER = [
@@ -339,11 +432,16 @@ def try_exec_ok(data: dict[str, str]) -> bool:
 
 
 def choose_category(categories: str) -> str:
+    mapped: list[str] = []
     for raw in categories.split(";"):
         cat = raw.strip()
         if cat in CATEGORY_MAP:
-            return CATEGORY_MAP[cat]
-    return "Altre applicazioni"
+            mapped.append(CATEGORY_MAP[cat])
+    if not mapped:
+        return "Altre applicazioni"
+    # Più categorie: vince la più specifica secondo l'ordine del menu.
+    # (es. VLC ha AudioVideo;Player -> Multimedia, non Accessori)
+    return min(mapped, key=lambda name: CATEGORY_ORDER.index(name))
 
 
 def load_apps(placements: dict[str, str] | None = None) -> list[App]:
@@ -573,6 +671,22 @@ def settings_body(apps: list["App"]) -> str:
 PINNED_ROOT_COMMANDS = ("terminator", "pcmanfm", "fuzzel")
 
 
+def q4os_software_centre() -> "App | None":
+    """Centro software grafico di Q4OS, di solito solo TDE: lo mostriamo
+    comunque in labwc, nella categoria Sistema."""
+    path = Path("/usr/bin/swcentre.exu")
+    if not (path.is_file() and os.access(path, os.X_OK)):
+        return None
+    return App(
+        desktop_id="q4os-swcentre",
+        name="Q4OS Software Centre",
+        comment="Installa applicazioni",
+        command=str(path),
+        category="Sistema",
+        icon="",
+    )
+
+
 def build_menu(apps: list[App], favorites: list[tuple[str, str, str]]) -> str:
     favorites = sorted(favorites, key=lambda row: menu_sort_key(row[1]))
     favorite_ids = {fav[0] for fav in favorites}
@@ -582,6 +696,10 @@ def build_menu(apps: list[App], favorites: list[tuple[str, str, str]]) -> str:
         for _id, label, command in favorites
     }
     pinned = {command_fingerprint(command) for command in PINNED_ROOT_COMMANDS}
+
+    centre = q4os_software_centre()
+    if centre is not None and all(app.command != centre.command for app in apps):
+        apps = apps + [centre]
 
     groups: dict[str, list[App]] = {}
     user_groups: dict[str, list[App]] = {}

@@ -2,6 +2,21 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.7]
+
+- **Q4OS Software Centre in labwc**: la voce `q4os-swcentre.desktop` è
+  riservata a TDE, quindi non compariva. Ora il menu **Sistema** include
+  **Q4OS Software Centre** (`/usr/bin/swcentre.exu`) quando è installato, così
+  si possono installare applicazioni graficamente anche da labwc.
+- **Menu aggiornato da solo**: nuovo `labwc-menu-watch` in avvio sessione.
+  Controlla le directory `.desktop` e, quando installi o rimuovi un’app,
+  rigenera `menu.xml` e ricarica labwc. VLC compare subito in **Multimedia**,
+  senza logout.
+- **Categorie più complete**: mappate le sottocategorie freedesktop
+  (`Player`, `Audio`, `Video`, `Office`, `IDE`, `WebBrowser`, …). Con più
+  categorie vince la più specifica; una voce senza categoria finisce in
+  **Altre applicazioni**.
+
 ## [1.28.6]
 
 - **GRUB anche in aggiornamento**: `update-grub` viene cercato anche in

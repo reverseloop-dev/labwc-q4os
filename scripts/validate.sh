@@ -28,7 +28,7 @@ done < <(find . -path ./.git -prune -o -type f \( -name '*.sh' -o -path './scrip
 # --- 2. sintassi Python ------------------------------------------------------
 check "sintassi Python"
 PYCACHE_DIR="$(mktemp -d)"
-if PYTHONPYCACHEPREFIX="$PYCACHE_DIR" python3 -m py_compile scripts/generate-wallpapers.py scripts/generate-login-logo.py scripts/render-menu.py scripts/labwc-zram scripts/labwc-bluetooth scripts/labwc-cage-hud scripts/labwc-app-manager scripts/labwc-update-gui scripts/labwc-login-theme scripts/labwc-fuzzel-apps scripts/labwc-preferences scripts/labwc-install-wizard scripts/freetube-close-overlay scripts/labwc-battery-indicator scripts/generate-icons.py scripts/battery-native-host; then
+if PYTHONPYCACHEPREFIX="$PYCACHE_DIR" python3 -m py_compile scripts/generate-wallpapers.py scripts/generate-login-logo.py scripts/render-menu.py scripts/labwc-zram scripts/labwc-bluetooth scripts/labwc-cage-hud scripts/labwc-app-manager scripts/labwc-update-gui scripts/labwc-login-theme scripts/labwc-fuzzel-apps scripts/labwc-preferences scripts/labwc-install-wizard scripts/freetube-close-overlay scripts/labwc-battery-indicator scripts/labwc-menu-watch scripts/generate-icons.py scripts/battery-native-host; then
     pass "Python: sfondi, logo login, menu, zram, bluetooth, HUD batteria, app manager, update GUI, login, fuzzel, preferences, overlay FreeTube, batteria, icone"
 else
     bad "py_compile"
@@ -136,6 +136,33 @@ if python3 scripts/labwc-battery-indicator --self-test | grep -q 'SELFTEST_OK' &
     pass "labwc-battery-indicator --self-test/--help"
 else
     bad "labwc-battery-indicator --self-test/--help"
+fi
+if python3 scripts/labwc-menu-watch --self-test | grep -q 'SELFTEST_OK' &&
+    python3 scripts/labwc-menu-watch --help 2>&1 | grep -qi 'menu'; then
+    pass "labwc-menu-watch --self-test/--help"
+else
+    bad "labwc-menu-watch --self-test/--help"
+fi
+if python3 - <<'PY'
+import importlib.machinery
+import importlib.util
+import sys
+
+loader = importlib.machinery.SourceFileLoader("menu", "scripts/render-menu.py")
+spec = importlib.util.spec_from_loader("menu", loader)
+mod = importlib.util.module_from_spec(spec)
+sys.modules["menu"] = mod
+loader.exec_module(mod)
+assert mod.choose_category("AudioVideo;Player;Recorder;") == "Multimedia"
+assert mod.choose_category("Office;") == "Ufficio"
+assert mod.choose_category("Utility;AudioVideo;") == "Multimedia"
+assert mod.choose_category("UnknownOnly;") == "Altre applicazioni"
+assert mod.choose_category("") == "Altre applicazioni"
+PY
+then
+    pass "menu: categorie VLC, Ufficio e fallback Altre applicazioni"
+else
+    bad "menu: categorie applicazioni"
 fi
 BAR_TMP="$(mktemp -d)"
 if XDG_CONFIG_HOME="$BAR_TMP" python3 - <<'PY'
@@ -535,6 +562,7 @@ for f in install.sh bootstrap.sh scripts/labwc-theme-apply scripts/labwc-theme-s
          scripts/labwc-desktop scripts/labwc-desktop-state scripts/labwc-desktop-status scripts/labwc-desktop-menu \
          scripts/labwc-power-menu scripts/labwc-sysinfo \
          scripts/labwc-battery-indicator \
+         scripts/labwc-menu-watch \
          scripts/labwc-touchscreen \
          scripts/labwc-touch-tap \
          scripts/labwc-session-start scripts/validate.sh scripts/generate-wallpapers.py \
