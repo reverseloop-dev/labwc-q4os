@@ -87,19 +87,24 @@ if [ "$shell_mode" = "noctalia" ]; then
     fi
 fi
 
+# Tema e sfondo correnti (usati da entrambe le shell).
+theme="nordic-cobalt"
+[ -r "$CONFIG/labwc/theme" ] && theme="$(tr -d '[:space:]' < "$CONFIG/labwc/theme")"
+wallpaper="$SHARE/wallpapers/$theme.png"
+if [ ! -f "$wallpaper" ]; then
+    wallpaper="$SHARE/wallpapers/nordic-cobalt.png"
+fi
+
 if [ "$use_noctalia" -eq 1 ]; then
     # Noctalia fornisce barra, launcher e notifiche: niente waybar/mako.
     pkill -x waybar >/dev/null 2>&1 || true
     pkill -x mako >/dev/null 2>&1 || true
     # Sfondo immediato: Noctalia impiega qualche secondo a inizializzarsi.
     # swaybg viene fermato quando Noctalia ha applicato lo sfondo.
-    theme_boot="nordic-cobalt"
-    [ -r "$CONFIG/labwc/theme" ] && theme_boot="$(tr -d '[:space:]' < "$CONFIG/labwc/theme")"
-    boot_wall="$SHARE/wallpapers/$theme_boot.png"
-    if [ -f "$boot_wall" ] && command -v swaybg >/dev/null 2>&1; then
+    if [ -f "$wallpaper" ] && command -v swaybg >/dev/null 2>&1; then
         pkill -x swaybg >/dev/null 2>&1 || true
-        setsid -f swaybg -m fill -i "$boot_wall" >>"$LOG" 2>&1 || true
-        printf 'sfondo immediato: %s\n' "$boot_wall"
+        setsid -f swaybg -m fill -i "$wallpaper" >>"$LOG" 2>&1 || true
+        printf 'sfondo immediato: %s\n' "$wallpaper"
     fi
     # Noctalia parte subito: l'overlay 99-labwc-q4os.toml disattiva i download
     # all'avvio (offline_mode), quindi non dipende dal DNS del login.
@@ -114,21 +119,26 @@ if [ "$use_noctalia" -eq 1 ]; then
     fi
     setsid -f noctalia >>"$LOG" 2>&1 || printf 'avvio fallito: noctalia\n'
 else
+    # Waybar: prima lo sfondo, poi si ferma Noctalia. Così il passaggio
+    # Noctalia -> Waybar non lascia lo schermo nero se la barra parte male.
+    if command -v swaybg >/dev/null 2>&1; then
+        pkill -x swaybg >/dev/null 2>&1 || true
+        sleep 0.15
+        if [ -f "$wallpaper" ]; then
+            setsid -f swaybg -m fill -i "$wallpaper" >>"$LOG" 2>&1 || true
+            printf 'sfondo: %s\n' "$wallpaper"
+        else
+            setsid -f swaybg -c '#070d1a' >>"$LOG" 2>&1 || true
+            printf 'sfondo: colore di fallback (wallpaper mancante)\n'
+        fi
+        sleep 0.2
+        pgrep -x swaybg >/dev/null 2>&1 ||
+            printf 'sfondo: swaybg non attivo, possibile schermo nero\n'
+    else
+        printf 'sfondo: swaybg non installato\n'
+    fi
     # Una sola shell attiva: se Noctalia era partita, la fermiamo.
     pkill -x noctalia >/dev/null 2>&1 || true
-fi
-
-# Sfondo coordinato al tema corrente
-theme="nordic-cobalt"
-[ -r "$CONFIG/labwc/theme" ] && theme="$(tr -d '[:space:]' < "$CONFIG/labwc/theme")"
-wallpaper="$SHARE/wallpapers/$theme.png"
-if [ ! -f "$wallpaper" ]; then
-    wallpaper="$SHARE/wallpapers/nordic-cobalt.png"
-fi
-if [ "$use_noctalia" -eq 0 ] && [ -f "$wallpaper" ] && command -v swaybg >/dev/null 2>&1; then
-    if pkill -x swaybg >/dev/null 2>&1; then sleep 0.15; fi
-    setsid -f swaybg -m fill -i "$wallpaper"
-    printf 'sfondo: %s\n' "$wallpaper"
 fi
 
 # Posizione della barra scelta dall'utente (default alto).
@@ -160,8 +170,20 @@ if [ "$use_noctalia" -eq 1 ]; then
             sleep 0.5
         done
         [ "$attempt" -lt 60 ] || printf 'shell: cartella sfondi Noctalia non impostata\n'
-        timeout 2 noctalia msg config-set bar.default.position "\"$bar_pos\"" \
-            >/dev/null 2>&1 || true
+        # Posizione barra: Noctalia può non rispondere all'IPC nei primi
+        # secondi. Riprova e registra l'esito (default alto).
+        bar_ok=0
+        for _ in $(seq 1 40); do
+            if timeout 2 noctalia msg config-set bar.default.position \
+                "\"$bar_pos\"" >/dev/null 2>&1; then
+                bar_ok=1
+                break
+            fi
+            sleep 0.5
+        done
+        if [ "$bar_ok" -eq 0 ]; then
+            printf 'shell: posizione barra Noctalia non applicata (%s)\n' "$bar_pos"
+        fi
         if [ -f "$wallpaper" ]; then
             attempt=0
             while [ "$attempt" -lt 60 ]; do
@@ -181,8 +203,20 @@ fi
 # Barra e notifiche
 if [ "$use_noctalia" -eq 0 ] && command -v waybar >/dev/null 2>&1; then
     if pkill -x waybar >/dev/null 2>&1; then sleep 0.25; fi
-    setsid -f waybar -c "$CONFIG/waybar/config.jsonc" -s "$CONFIG/waybar/style.css"
-    printf 'avviato: waybar\n'
+    setsid -f waybar -c "$CONFIG/waybar/config.jsonc" -s "$CONFIG/waybar/style.css" \
+        >>"$LOG" 2>&1
+    sleep 0.6
+    if ! pgrep -x waybar >/dev/null 2>&1; then
+        printf 'waybar: primo avvio fallito, riprovo\n'
+        setsid -f waybar -c "$CONFIG/waybar/config.jsonc" \
+            -s "$CONFIG/waybar/style.css" >>"$LOG" 2>&1
+        sleep 0.4
+    fi
+    if pgrep -x waybar >/dev/null 2>&1; then
+        printf 'avviato: waybar\n'
+    else
+        printf 'waybar: non attivo (lo sfondo resta visibile)\n'
+    fi
 fi
 
 if [ "$use_noctalia" -eq 0 ] && command -v mako >/dev/null 2>&1; then

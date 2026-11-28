@@ -137,6 +137,30 @@ if python3 scripts/labwc-battery-indicator --self-test | grep -q 'SELFTEST_OK' &
 else
     bad "labwc-battery-indicator --self-test/--help"
 fi
+BAR_TMP="$(mktemp -d)"
+if XDG_CONFIG_HOME="$BAR_TMP" python3 - <<'PY'
+import importlib.machinery
+import importlib.util
+from pathlib import Path
+
+loader = importlib.machinery.SourceFileLoader("prefs", "scripts/labwc-preferences")
+spec = importlib.util.spec_from_loader("prefs", loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+mod.set_noctalia_bar_position("bottom")
+path = Path(mod.CONFIG) / "noctalia/99-labwc-q4os.toml"
+text = path.read_text(encoding="utf-8")
+assert "[bar.default]" in text and 'position = "bottom"' in text
+mod.set_noctalia_bar_position("top")
+text = path.read_text(encoding="utf-8")
+assert 'position = "top"' in text and 'position = "bottom"' not in text
+PY
+then
+    pass "Noctalia: posizione barra persistente"
+else
+    bad "Noctalia: posizione barra persistente"
+fi
+rm -rf "$BAR_TMP"
 # Smoke test del wrapper: FreeTube finto che ignora SIGTERM e overlay che
 # chiede la chiusura. Il wrapper deve escalare a SIGKILL e uscire con 0.
 CAGE_TMP="$(mktemp -d)"

@@ -210,17 +210,34 @@ runtime_reload() {
     fi
 
     # Modalita' Waybar (o fallback): una sola shell attiva.
-    pkill -x noctalia >/dev/null 2>&1 || true
-
-    if [ -f "$WALLPAPER_PATH" ] && command -v swaybg >/dev/null 2>&1; then
+    # Prima lo sfondo, poi si ferma Noctalia: niente schermo nero.
+    background_ok=0
+    if command -v swaybg >/dev/null 2>&1; then
         if pkill -x swaybg >/dev/null 2>&1; then sleep 0.15; fi
-        setsid -f swaybg -m fill -i "$WALLPAPER_PATH" >>"$STATE/session.log" 2>&1 || true
+        if [ -f "$WALLPAPER_PATH" ]; then
+            setsid -f swaybg -m fill -i "$WALLPAPER_PATH" >>"$STATE/session.log" 2>&1 || true
+        else
+            setsid -f swaybg -c "#${BG:-070d1a}" >>"$STATE/session.log" 2>&1 || true
+        fi
+        sleep 0.2
+        pgrep -x swaybg >/dev/null 2>&1 && background_ok=1
     fi
+    if [ "$background_ok" -eq 0 ] && pgrep -x noctalia >/dev/null 2>&1; then
+        printf 'tema: sfondo non pronto, Noctalia lasciata attiva\n' >>"$STATE/session.log"
+        return 0
+    fi
+    pkill -x noctalia >/dev/null 2>&1 || true
 
     if command -v waybar >/dev/null 2>&1; then
         if pkill -x waybar >/dev/null 2>&1; then sleep 0.25; fi
         setsid -f waybar -c "$CONFIG/waybar/config.jsonc" -s "$CONFIG/waybar/style.css" \
             >>"$STATE/session.log" 2>&1 || true
+        sleep 0.6
+        if ! pgrep -x waybar >/dev/null 2>&1; then
+            printf 'tema: Waybar non attivo, riprovo\n' >>"$STATE/session.log"
+            setsid -f waybar -c "$CONFIG/waybar/config.jsonc" \
+                -s "$CONFIG/waybar/style.css" >>"$STATE/session.log" 2>&1 || true
+        fi
     fi
 
     if pgrep -x mako >/dev/null 2>&1 && command -v makoctl >/dev/null 2>&1; then

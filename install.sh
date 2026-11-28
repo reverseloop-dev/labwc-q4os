@@ -382,7 +382,14 @@ load_saved_options() {
     value="$(option_value GRUB_TIMEOUT || true)"
     case "$value" in 0|1) ENABLE_GRUB_1S="$value" ;; esac
     value="$(option_value THEME || true)"
-    case "$value" in nordic-cobalt|muted-crimson|sage-emerald) THEME="$value" ;; esac
+    case "$value" in
+        nordic-cobalt|muted-crimson|sage-emerald)
+            # Il tema vivo in ~/.config/labwc/theme ha priorità: le opzioni
+            # salvate non devono riportare il tema indietro (bug 1.28.4:
+            # ogni aggiornamento veloce tornava a Nordic Cobalt).
+            if [ ! -s "$CONFIG/labwc/theme" ]; then THEME="$value"; fi
+            ;;
+    esac
     value="$(option_value KEYBOARD || true)"
     if [[ "$value" =~ ^[a-z]{2}(-[a-zA-Z0-9]+)?(,[a-z]{2}(-[a-zA-Z0-9]+)?)*$ ]]; then
         XKB_LAYOUT="$value"
@@ -1805,6 +1812,26 @@ Aggiorna a Q4OS 6 oppure usa una release Debian 13 o successiva."
     fi
     log "Installazione pacchetti opzionali consigliati..."
     install_packages "${OPTIONAL_PKGS[@]}"
+    # Risparmio energetico: TLP è system-wide e resta attivo anche in Cage.
+    # Non lo installiamo se un altro gestore (PPD/auto-cpufreq) è presente.
+    power_conflict=0
+    for power_pkg in power-profiles-daemon auto-cpufreq; do
+        dpkg -s "$power_pkg" >/dev/null 2>&1 && power_conflict=1
+    done
+    if [ "$power_conflict" -eq 0 ] &&
+        ! [ -x /usr/sbin/tlp ] && ! command -v tlp >/dev/null 2>&1 &&
+        apt-cache show tlp >/dev/null 2>&1; then
+        log "Installazione TLP (risparmio energetico, attivo anche in Cage)..."
+        install_packages tlp || warn "TLP non installato."
+        # tlp-rdw è opzionale e non disponibile in tutte le versioni.
+        install_packages tlp-rdw >/dev/null 2>&1 || true
+    elif [ "$power_conflict" -eq 1 ]; then
+        info "Risparmio energetico: altro gestore presente, TLP non installato."
+    fi
+    if [ -x /usr/sbin/tlp ] || command -v tlp >/dev/null 2>&1; then
+        sudo systemctl enable --now tlp.service >/dev/null 2>&1 ||
+            warn "TLP installato ma il servizio non è stato avviato."
+    fi
     remove_flatpak || true
     install_audio_keys || true
     install_cage_helper || true
@@ -2468,6 +2495,13 @@ install_battery_addons
 
 # Marker della shell scelta: letto da labwc-session-start, labwc-theme-apply
 # e labwc-doctor. Senza marker il comportamento resta quello classico (waybar).
+# Posizione barra: default alto, condivisa da Waybar e Noctalia.
+BAR_POSITION_FILE="$CONFIG/labwc/bar-position"
+if [ ! -f "$BAR_POSITION_FILE" ]; then
+    printf 'top\n' > "$BAR_POSITION_FILE"
+fi
+BAR_POSITION="$(tr -d '[:space:]' < "$BAR_POSITION_FILE" 2>/dev/null || true)"
+case "$BAR_POSITION" in top|bottom) ;; *) BAR_POSITION="top" ;; esac
 printf '%s\n' "$WANT_SHELL" > "$CONFIG/labwc/shell"
 chmod 0644 "$CONFIG/labwc/shell"
 if [ "$WANT_SHELL" = "noctalia" ] && [ ! -f "$CONFIG/noctalia/config.toml" ]; then
@@ -2494,6 +2528,12 @@ if [ "$WANT_SHELL" = "noctalia" ]; then
 # Generato da labwc-q4os — non modificare a mano
 [wallpaper]
 directory = "$SHARE/wallpapers"
+
+[bar]
+order = ["default"]
+
+[bar.default]
+position = "$BAR_POSITION"
 
 [theme.templates]
 enable_community_templates = false

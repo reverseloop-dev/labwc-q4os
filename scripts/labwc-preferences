@@ -146,12 +146,50 @@ def set_waybar_position(position: str) -> None:
     os.replace(tmp, path)
 
 
+def set_noctalia_bar_position(position: str) -> None:
+    """Salva la posizione nel file overlay di Noctalia (persistente)."""
+    path = CONFIG / "noctalia/99-labwc-q4os.toml"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        text = "# Generato da labwc-q4os — non modificare a mano\n"
+    section = re.compile(
+        r"(^\[bar\.default\][ \t]*\n)(.*?)(?=^\[|\Z)", re.M | re.S
+    )
+    match = section.search(text)
+    if match:
+        body = match.group(2)
+        if re.search(r"^[ \t]*position[ \t]*=", body, re.M):
+            body = re.sub(
+                r"^[ \t]*position[ \t]*=.*$",
+                f'position = "{position}"',
+                body,
+                count=1,
+                flags=re.M,
+            )
+        else:
+            body = f'position = "{position}"\n' + body
+        text = text[: match.start(2)] + body + text[match.end(2):]
+    else:
+        if "[bar]" not in text:
+            text += '\n[bar]\norder = ["default"]\n'
+        text += f'\n[bar.default]\nposition = "{position}"\n'
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
 def apply_bar_position(position: str) -> None:
     if position not in BAR_POSITIONS:
         position = "top"
     BAR_POSITION_CONF.parent.mkdir(parents=True, exist_ok=True)
     BAR_POSITION_CONF.write_text(position + "\n", encoding="utf-8")
     set_waybar_position(position)
+    set_noctalia_bar_position(position)
     shell = ""
     try:
         shell = (CONFIG / "labwc/shell").read_text(encoding="utf-8").strip()

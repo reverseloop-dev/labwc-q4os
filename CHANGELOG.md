@@ -2,6 +2,22 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.4]
+
+- **Tema**: l'aggiornamento rapido e il cambio shell non riportano più il tema
+  a Nordic Cobalt. Il file vivo `~/.config/labwc/theme` ha priorità sulle
+  opzioni salvate in `/etc/labwc-q4os/install-options`.
+- **Noctalia/Waybar**: posizione barra predefinita **alta** anche per Noctalia
+  (scritta nell'overlay `99-labwc-q4os.toml`), IPC con retry e log; le
+  Preferenze aggiornano sia Waybar sia la configurazione Noctalia.
+- **Niente schermo nero** passando da Noctalia a Waybar: lo sfondo (`swaybg`)
+  parte e viene verificato **prima** di fermare Noctalia; Waybar riprova una
+  volta se esce subito, con log chiaro e fallback colore se manca lo sfondo.
+- **Risparmio energetico**: l'installer installa e abilita **TLP** (`tlp`,
+  `tlp-rdw`) se non è presente un altro gestore (`power-profiles-daemon`,
+  `auto-cpufreq`). TLP è un servizio systemd: resta attivo anche in Cage,
+  dove labwc è chiuso. Verificato su Chromebook con `tlp-stat`.
+
 ## [1.28.3]
 
 - Bluetooth: `rfkill` viene cercato anche in `/usr/sbin` e `/sbin` (il PATH
