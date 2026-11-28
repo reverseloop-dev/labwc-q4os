@@ -2,8 +2,8 @@
 <h3><em>Digital access is a right, not a luxury:<br>
 knowing how to adapt and bring an old PC back to life<br>
 means turning what seems obsolete<br>
-into a concrete opportunity<br>
-for those who cannot afford the new.</em></h3>
+into a concrete opportunity for everyone,<br>
+without excluding anyone.</em></h3>
 </div>
 
 # labwc-q4os  
@@ -629,6 +629,9 @@ own, without having to reopen the wallpaper selector.
 > Waybar + Fuzzel.
 
 ### LookSwitcher for Trinity (Trinity only)
+
+For the classic **Windows** look on Q4OS Trinity there is **XPq4**, a separate
+third-party project: <https://xpq4.sourceforge.io/>.
 
 If **Trinity** (the classic Q4OS session) is present on the system, after the
 shell choice the installer asks whether to install **LookSwitcher**, the theme

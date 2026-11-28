@@ -2,8 +2,8 @@
 <h3><em>L’accesso al digitale è un diritto, non un lusso:<br>
 saper adattare e far rinascere un vecchio PC<br>
 significa trasformare ciò che sembra superato<br>
-in un’opportunità concreta<br>
-per chi non può permettersi il nuovo.</em></h3>
+in un’opportunità concreta per tutti,<br>
+senza escludere nessuno.</em></h3>
 </div>
 
 # labwc-q4os  
@@ -430,6 +430,9 @@ mezzo tutto il resto. Alla chiusura dell’app, labwc riparte da solo. Poiché
 labwc viene chiuso, **salva i documenti prima**: le modifiche non salvate
 vanno perse.
 
+Progetti: **Cage** — <https://github.com/cage-kiosk/cage> · **labwc** —
+<https://github.com/labwc/labwc> e <https://labwc.github.io/>.
+
 Nel menu **TOOL reverseloop** la voce **AVVIA CAGE** chiude labwc e apre una
 console dentro Cage: da lì si avviano direttamente:
 ```
@@ -606,6 +609,9 @@ avvisa e il resto della sessione resta invariato.
 |---|---|
 | ![Barra Waybar](preview/bar-waybar.png) | ![Barra Noctalia](preview/bar-noctalia.png) |
 
+Progetti: **Waybar** — <https://github.com/Alexays/Waybar> · **Noctalia** —
+<https://github.com/noctalia-dev/noctalia> e <https://noctalia.dev/>.
+
 Dopo la domanda sul touchscreen l'installer chiede come gestire barra,
 launcher e notifiche. La scelta si può forzare con `--shell waybar|noctalia`
 e si può cambiare in seguito rieseguendo l'installer con lo stesso flag.
@@ -664,6 +670,9 @@ e barra compaiono da soli, senza dover riaprire il selettore sfondi.
 > Waybar + Fuzzel.
 
 ### LookSwitcher per Trinity (solo Trinity)
+
+Per il look classico **Windows** su Q4OS Trinity esiste **XPq4**, progetto
+separato e di terze parti: <https://xpq4.sourceforge.io/>.
 
 ![LookSwitcher / temi Q4OS 1](preview/lookswitcher-1.png)
 ![LookSwitcher / temi Q4OS 2](preview/lookswitcher-2.png)
