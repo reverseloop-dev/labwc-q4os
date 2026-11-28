@@ -646,13 +646,21 @@ labwc**, which keeps using its three blue/red/green themes.
 - `--lookswitcher` / `--no-lookswitcher` to skip the question;
 - the question is skipped if Trinity isn't installed or with `--skip-apt`.
 
-The installer can also download and start **XPq4**, the separate project that
-brings the Windows look to Q4OS Trinity
+The installer can also download **XPq4**, the separate project that brings the
+Windows look to Q4OS Trinity
 ([official site](https://xpq4.sourceforge.io/) ·
 [SourceForge code](https://sourceforge.net/p/xpq4/code/) ·
-[GitHub mirror](https://github.com/pm427276/xpq4)). It is saved as
-`~/Downloads/setup_xpq4-trinity_5.6-a1.qsi` and the official graphical
-installer is started; flags `--xpq4` / `--no-xpq4`.
+[GitHub mirror](https://github.com/pm427276/xpq4)). The file
+`setup_xpq4-trinity_5.6-a1.qsi` is saved on the **user's Desktop**, in the
+**`INSTALLER XPQ4`** folder.
+
+**XPq4 cannot be installed from labwc**: to complete it you must
+
+1. log out and choose the **Trinity** session at login;
+2. open the Desktop and the **`INSTALLER XPQ4`** folder;
+3. run `setup_xpq4-trinity_5.6-a1.qsi` and follow the graphical installer.
+
+Flags: `--xpq4` / `--no-xpq4`.
 
 ---
 
@@ -695,7 +703,7 @@ cd labwc-q4os
 | `--touch` / `--no-touch` | Install or exclude on-screen keyboard and touch gestures |
 | `--shell waybar\|noctalia` | Bar/launcher: Waybar+Fuzzel (default) or Noctalia v5 |
 | `--lookswitcher` / `--no-lookswitcher` | LookSwitcher theme selector for Trinity (Trinity only) |
-| `--xpq4` / `--no-xpq4` | Download and start XPq4 (Windows theme for Trinity) |
+| `--xpq4` / `--no-xpq4` | Download XPq4 to the Desktop (INSTALLER XPQ4 folder, for Trinity) |
 | `--browser chromium\|firefox\|both\|none` | Choose one or both browsers and the extensions |
 | `--chromium` / `--firefox` | Shortcuts for `--browser chromium` / `firefox` |
 | `--no-chromium` / `--no-browser` | No browser (compatibility) |
@@ -1884,18 +1892,18 @@ each entry is counted only once).
 
 | Indicator | Value |
 | --- | ---: |
-| Release sections in the CHANGELOG (from 1.0 to 1.28.11) | **73** |
-| Total entries/changes in the CHANGELOG | **231** |
+| Release sections in the CHANGELOG (from 1.0 to 1.28.12) | **74** |
+| Total entries/changes in the CHANGELOG | **232** |
 | Bugs fixed | **10** |
 | New features | **24** |
 | Improvements and optimizations | **8** |
 | Theme and interface changes | **53** |
-| Installer and compatibility changes | **100** |
+| Installer and compatibility changes | **101** |
 | Documentation changes | **9** |
 | Other / technical notes and maintenance | **27** |
 | Scripts in the repository | **59** |
 | Files in the repository (excluding `.specify/` and `.opencode/`) | **149** |
-| Lines of script code (Bash and Python) | **18.142** |
+| Lines of script code (Bash and Python) | **18.146** |
 | Included themes | **3** |
 
 ### What changed over time

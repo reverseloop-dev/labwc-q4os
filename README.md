@@ -680,13 +680,21 @@ continua a usare i suoi tre temi blu/rosso/verde.
 - `--lookswitcher` / `--no-lookswitcher` per non ricevere la domanda;
 - la domanda viene saltata se Trinity non è installato o con `--skip-apt`.
 
-In aggiunta l'installer può scaricare e avviare **XPq4**, il progetto separato
-che porta il look di Windows su Q4OS Trinity
+In aggiunta l'installer può scaricare **XPq4**, il progetto separato che porta
+il look di Windows su Q4OS Trinity
 ([sito ufficiale](https://xpq4.sourceforge.io/) ·
 [codice su SourceForge](https://sourceforge.net/p/xpq4/code/) ·
-[mirror GitHub](https://github.com/pm427276/xpq4)). Viene salvato in
-`~/Downloads/setup_xpq4-trinity_5.6-a1.qsi` e avviato l'installer grafico
-ufficiale; flag `--xpq4` / `--no-xpq4`.
+[mirror GitHub](https://github.com/pm427276/xpq4)). Il file
+`setup_xpq4-trinity_5.6-a1.qsi` viene salvato sul **Desktop dell'utente** che
+ha avviato lo script, nella cartella **`INSTALLER XPQ4`**.
+
+**XPq4 non si installa da labwc**: per completare bisogna
+
+1. uscire e scegliere la sessione **Trinity** al login;
+2. aprire il Desktop e la cartella **`INSTALLER XPQ4`**;
+3. avviare `setup_xpq4-trinity_5.6-a1.qsi` e seguire l'installer grafico.
+
+Flag: `--xpq4` / `--no-xpq4`.
 
 ---
 
@@ -729,7 +737,7 @@ cd labwc-q4os
 | `--touch` / `--no-touch` | Installa o esclude tastiera su schermo e gesti touch |
 | `--shell waybar\|noctalia` | Barra/launcher: Waybar+Fuzzel (default) o Noctalia v5 |
 | `--lookswitcher` / `--no-lookswitcher` | Selettore temi LookSwitcher per Trinity (solo Trinity) |
-| `--xpq4` / `--no-xpq4` | Scarica e avvia XPq4 (tema Windows per Trinity) |
+| `--xpq4` / `--no-xpq4` | Scarica XPq4 sul Desktop (cartella INSTALLER XPQ4, per Trinity) |
 | `--browser chromium\|firefox\|both\|none` | Sceglie uno o entrambi i browser e le estensioni |
 | `--chromium` / `--firefox` | Scorciatoie per `--browser chromium` / `firefox` |
 | `--no-chromium` / `--no-browser` | Nessun browser (compatibilità) |
@@ -1920,18 +1928,18 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.11) | **73** |
-| Voci/interventi totali nel CHANGELOG | **231** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.12) | **74** |
+| Voci/interventi totali nel CHANGELOG | **232** |
 | Bug corretti | **10** |
 | Nuove funzioni | **24** |
 | Migliorie e ottimizzazioni | **8** |
 | Interventi su temi e interfaccia | **53** |
-| Interventi su installer e compatibilità | **100** |
+| Interventi su installer e compatibilità | **101** |
 | Interventi su documentazione | **9** |
 | Altro / note tecniche e manutenzione | **27** |
 | Script nel repository | **59** |
 | File nel repository (esclusi `.specify/` e `.opencode/`) | **149** |
-| Righe di script (Bash e Python) | **18.142** |
+| Righe di script (Bash e Python) | **18.146** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo

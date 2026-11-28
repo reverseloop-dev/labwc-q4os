@@ -2,6 +2,13 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.12]
+
+- **XPq4**: il file non viene più avviato da labwc. Viene scaricato sul
+  Desktop dell'utente nella cartella **`INSTALLER XPQ4`**; per installarlo
+  bisogna entrare nella sessione **Trinity** e avviare
+  `setup_xpq4-trinity_5.6-a1.qsi`. README e link aggiornati.
+
 ## [1.28.11]
 
 - **XPq4**: oltre a LookSwitcher, l'installer può scaricare e avviare

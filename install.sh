@@ -923,7 +923,7 @@ if [ -z "$WANT_XPQ4" ]; then
         WANT_XPQ4=0
     else
         note "XPq4 è un progetto separato per il look Windows: https://xpq4.sourceforge.io/"
-        if ask_yes_no "Scaricare e avviare XPq4 (tema Windows per Trinity)?" no; then
+        if ask_yes_no "Scaricare XPq4 (tema Windows per Trinity) sul Desktop?" no; then
             WANT_XPQ4=1
         else
             WANT_XPQ4=0
@@ -2123,27 +2123,30 @@ backup_tree "$APPDATA/labwc-sysinfo.desktop" "config/applications/labwc-sysinfo.
 # XPq4: scarica l'installer ufficiale e lo avvia (GUI). Non blocca lo script.
 install_xpq4() {
     local url="https://xpq4.sourceforge.io/setup_xpq4-trinity_5.6-a1.qsi"
-    local dest="$HOME/Downloads/setup_xpq4-trinity_5.6-a1.qsi"
-    mkdir -p "$HOME/Downloads" 2>/dev/null || true
+    local desktop=""
+    local dest_dir=""
+    local dest=""
+    if command -v xdg-user-dir >/dev/null 2>&1; then
+        desktop="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+    fi
+    [ -n "$desktop" ] || desktop="$HOME/Desktop"
+    dest_dir="$desktop/INSTALLER XPQ4"
+    dest="$dest_dir/setup_xpq4-trinity_5.6-a1.qsi"
     if ! command -v curl >/dev/null 2>&1; then
         warn "XPq4: curl non disponibile, scaricalo da $url"
         return 1
     fi
-    log "Download XPq4 (installer Trinity)..."
+    mkdir -p "$dest_dir" 2>/dev/null || true
+    log "Download XPq4 per Trinity in $dest_dir..."
     if ! curl -fL --proto '=https' --proto-redir '=https' --max-time 300 \
         -o "$dest" "$url"; then
         warn "XPq4: download non riuscito ($url)"
         return 1
     fi
     chmod 0755 "$dest" 2>/dev/null || true
-    ok "XPq4 salvato in $dest"
-    if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
-        setsid -f "$dest" >/dev/null 2>&1 ||
-            warn "XPq4: avvio automatico non riuscito, aprilo da $dest"
-        info "XPq4: segui la finestra dell'installer per completare."
-    else
-        info "XPq4: avvia l'installer da $dest (serve la sessione grafica)."
-    fi
+    ok "XPq4 salvato in: $dest"
+    info "XPq4 non si installa da labwc: entra nella sessione Trinity,"
+    info "apri la cartella 'INSTALLER XPQ4' sul Desktop e avvia il file."
     return 0
 }
 
