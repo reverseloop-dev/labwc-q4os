@@ -647,18 +647,8 @@ il servizio `bluetooth` viene mascherato: BlueZ non può partire e senza questo
 Noctalia aspetterebbe 25 secondi il D-Bus a ogni login. Con un adattatore il
 servizio resta normale.
 
-Con un adattatore il Bluetooth parte **spento**: l'installer applica un
-soft-block `rfkill` solo se non esiste già una scelta salvata. La scelta vive
-in `/var/lib/labwc-q4os/bluetooth` e viene riapplicata in tre momenti: dalla
-regola udev quando l'adattatore compare, dal servizio di boot
-`labwc-q4os-bluetooth.service` (dopo `systemd-rfkill` e `bluetooth.service`,
-così nessuno dei due può riaccenderlo) e da `labwc-bluetooth` quando cambi
-scelta. Vale anche se l'adattatore viene enumerato tardi al boot. Se lo accendi
-(menu *TOOL reverseloop > Bluetooth*, `labwc-bluetooth on` o `bluetoothctl`)
-al riavvio resta acceso, e se lo spegni resta spento.
-
-Vale anche il contrario: scegliendo **Waybar + Fuzzel** viene rimosso il
-pacchetto `noctalia`. Le configurazioni restano, così puoi cambiare idea
+Se si sceglie **Waybar + Fuzzel** viene rimosso il
+pacchetto `noctalia` e viceversa. Le configurazioni restano, così puoi cambiare idea
 rieseguendo l'installer con `--shell`. La sessione avvia **una sola shell**:
 al login viene fermata l'eventuale shell precedente. Un watchdog nel wrapper
 di sessione controlla dopo pochi secondi che la barra scelta sia attiva; se
