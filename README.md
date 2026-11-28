@@ -956,7 +956,7 @@ riaprilo per vedere subito le nuove icone.
 
 ## Menu del tasto destro
 
-![Menu TOOL reverseloop](preview/menu-tool-root.png)
+![Menu TOOL reverseloop, elenco completo](preview/menu-tool.png)
 
 Il menu e' generato dinamicamente da `scripts/render-menu.py` leggendo i file
 `.desktop` installati:
@@ -971,6 +971,16 @@ Il menu e' generato dinamicamente da `scripts/render-menu.py` leggendo i file
    **Desktop 1–4**, **Schermo e monitor**, **Sessione**, **Sistema e
    diagnostica**. Così il menu resta corto e le ultime voci non vengono
    tagliate.
+
+### Sottomenu di TOOL reverseloop
+
+| App e menu | Cambia tema | Desktop 1–4 |
+|---|---|---|
+| ![App e menu](preview/menu-app.png) | ![Cambia tema](preview/menu-theme.png) | ![Desktop 1–4](preview/menu-desktop.png) |
+
+| Schermo e monitor | Sessione | Sistema e diagnostica |
+|---|---|---|
+| ![Schermo e monitor](preview/menu-screen.png) | ![Sessione](preview/menu-session.png) | ![Sistema e diagnostica](preview/menu-system.png) |
 
 Il menu si aggiorna **da solo**: `labwc-menu-watch` sorveglia le directory
 `.desktop` e, quando installi o rimuovi un’app, rigenera `menu.xml` e ricarica

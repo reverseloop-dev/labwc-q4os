@@ -925,6 +925,16 @@ and reopen it to see the new icons right away.
 
 ## Right-click menu
 
+![TOOL reverseloop menu, full list](preview/menu-tool.png)
+
+| App and menu | Change theme | Desktop 1–4 |
+|---|---|---|
+| ![App and menu](preview/menu-app.png) | ![Change theme](preview/menu-theme.png) | ![Desktop 1–4](preview/menu-desktop.png) |
+
+| Screen and monitor | Session | System and diagnostics |
+|---|---|---|
+| ![Screen and monitor](preview/menu-screen.png) | ![Session](preview/menu-session.png) | ![System and diagnostics](preview/menu-system.png) |
+
 The menu is generated dynamically by `scripts/render-menu.py` by reading the
 installed `.desktop` files:
 
