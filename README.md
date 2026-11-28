@@ -2,7 +2,7 @@
 
 🇮🇹 **Italiano** · 🇬🇧 [Read this README in English](README.en.md)
 
-**Una seconda vita per i PC che il mercato considera vecchi.**
+*Il PC in un’opportunità nuova.*
 
 **labwc-q4os è lo script “resuscita morti”:** riporta a un sistema Debian
 completo, veloce e amministrabile macchine che altrimenti sarebbero state
@@ -370,6 +370,10 @@ installa dal Chrome Web Store:
 - **Privacy Badger** (`pkehgijcmpdhfbdbbnkijodmdjhbjlgp`);
 - **enhanced-h264ify** (`omkfmpieigblcllmkgbflkikinpkodlk`).
 
+| uBlock Origin Lite | Privacy Badger | enhanced-h264ify |
+|---|---|---|
+| ![uBlock Origin Lite](preview/addon-ublock-origin-lite.png) | ![Privacy Badger](preview/addon-privacy-badger.png) | ![enhanced-h264ify](preview/addon-enhanced-h264ify.png) |
+
 **Firefox ESR** arriva dal repository Debian; il comando è `firefox-esr`. La
 policy in `/etc/firefox-esr/policies/policies.json` (copiata anche in
 `/usr/share/firefox-esr/distribution/`) aggiunge dal catalogo Mozilla:
@@ -438,6 +442,8 @@ Nella console di **AVVIA CAGE**, digitare `exit` chiude **definitivamente**
 Cage e tutte le app rimaste, esattamente come la X di FreeTube: il wrapper di
 sessione termina l’albero di processi e labwc riparte. Non serve più
 `labwc-return` per questo caso. Salva i documenti aperti prima di uscire.
+
+![Cage pura con shell nera](preview/cage-black.png)
 
 **Batteria in Cage (Ctrl+Alt+B).** Le app avviate in Cage — dal menu, dai
 collegamenti *(cage)* o a mano con `labwc-cage` — passano da `labwc-cage-app`.
@@ -590,6 +596,10 @@ avvisa e il resto della sessione resta invariato.
 
 ### Barra e launcher: Waybar + Fuzzel oppure Noctalia v5
 
+| Waybar | Noctalia v5 |
+|---|---|
+| ![Barra Waybar](preview/bar-waybar.png) | ![Barra Noctalia](preview/bar-noctalia.png) |
+
 Dopo la domanda sul touchscreen l'installer chiede come gestire barra,
 launcher e notifiche. La scelta si può forzare con `--shell waybar|noctalia`
 e si può cambiare in seguito rieseguendo l'installer con lo stesso flag.
@@ -648,6 +658,10 @@ e barra compaiono da soli, senza dover riaprire il selettore sfondi.
 > Waybar + Fuzzel.
 
 ### LookSwitcher per Trinity (solo Trinity)
+
+![LookSwitcher / temi Q4OS 1](preview/lookswitcher-1.png)
+![LookSwitcher / temi Q4OS 2](preview/lookswitcher-2.png)
+![LookSwitcher / temi Q4OS 3](preview/lookswitcher-3.jpg)
 
 Se sul sistema è presente **Trinity** (la sessione classica di Q4OS), dopo la
 scelta della shell l'installer chiede se installare **LookSwitcher**, il
@@ -920,6 +934,8 @@ riaprilo per vedere subito le nuove icone.
 ---
 
 ## Menu del tasto destro
+
+![Menu TOOL reverseloop](preview/menu-tool-root.png)
 
 Il menu e' generato dinamicamente da `scripts/render-menu.py` leggendo i file
 `.desktop` installati:
@@ -1256,6 +1272,8 @@ il default è **No**:
 ```text
 Ripristinare la configurazione dall'ultimo backup? [s/N]   -> No
 ```
+
+![La domanda di ripristino nell'installer](preview/backup-prompt.png)
 
 Rispondendo **sì** — oppure con `./install.sh --restore` — tutti i file
 registrati nel backup tornano al loro posto e lo script **termina senza

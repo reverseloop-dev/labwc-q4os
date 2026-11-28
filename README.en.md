@@ -2,7 +2,7 @@
 
 🇮🇹 [Leggi in italiano](README.md)
 
-**A second life for PCs the market considers old.**
+*A PC turned into a new opportunity.*
 
 **labwc-q4os is the “raise the dead” script:** it brings machines that would
 otherwise have been replaced back to a complete, fast and easy-to-manage Debian
