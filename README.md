@@ -1,5 +1,7 @@
 # labwc-q4os  
 
+🇮🇹 **Italiano** · 🇬🇧 [Read this README in English](README.en.md)
+
 **Una seconda vita per i PC che il mercato considera vecchi.**
 
 **labwc-q4os è lo script “resuscita morti”:** riporta a un sistema Debian
@@ -185,6 +187,21 @@ Ogni sfondo riporta la firma discreta `reverseloop-dev` in basso a destra.
 | Aggiornamenti e storico versioni | ZRAM — memoria compressa |
 |---|---|
 | ![Aggiornamenti](preview/app-update.png) | ![ZRAM](preview/app-zram.png) |
+
+### Barra: Waybar e Noctalia
+
+| Waybar (tema blu) | Noctalia v5 (tema blu) |
+|---|---|
+| ![Desktop con Waybar](preview/desktop-waybar-blue.png) | ![Desktop con Noctalia](preview/desktop-noctalia-blue.png) |
+
+### Batteria in Cage: browser e FreeTube
+
+In Cage il HUD batteria resta visibile dentro l’app scelta, anche a schermo
+intero: percentuale, stato di carica e durata stimata.
+
+| Firefox ESR in Cage | FreeTube in Cage |
+|---|---|
+| ![Batteria in Firefox Cage](preview/firefox-cage-battery.png) | ![Batteria in FreeTube Cage](preview/freetube-cage-battery.png) |
 
 Tutte le finestre usano le decorazioni di labwc con i tre pulsanti
 **riduci a icona, ingrandisci, chiudi** in alto a destra. Anche Chromium viene
@@ -494,6 +511,8 @@ serve un logout vero dalla sessione.
 
 ### FreeTube e Cage
 
+![FreeTube in Cage con HUD batteria](preview/freetube-cage-battery.png)
+
 FreeTube viene installato dal **repository APT dedicato** (GHaaAPT) o dal
 pacchetto ufficiale GitHub: circa **100 MB**, niente Flatpak/Flathub. Se
 FreeTube è già installato **non viene reinstallato**: l’installer confronta la
@@ -516,6 +535,22 @@ il wrapper termina comunque il processo (prima `SIGTERM`, poi `SIGKILL`) e
 labwc riparte. Se anche la pagina fosse completamente bloccata, usa
 `Ctrl+Alt+F2` e da console `pkill -TERM -f freetube` (oppure riavvia). La
 qualità video predefinita è **360p** in entrambe le modalità.
+
+> ### Trasparenza: FreeTube è software di terze parti
+>
+> **FreeTube è un software libero/open source di terze parti**, sviluppato dal
+> progetto FreeTube. **Non è un prodotto di Google o YouTube**, non è
+> affiliato né approvato da Google/YouTube e non è un prodotto di
+> reverseloop-dev o di labwc-q4os.
+>
+> labwc-q4os si limita a **installarlo e integrarlo** con Cage e con il
+> pulsante di chiusura: non ne controlliamo il codice, non ne siamo
+> responsabili e non forniamo garanzie sul suo funzionamento o sui contenuti
+> visualizzati.
+>
+> - Sito ufficiale: <https://freetubeapp.io/>
+> - Codice e progetto: <https://github.com/FreeTubeApp/FreeTube>
+> - Licenza del progetto FreeTube: vedere il repository ufficiale.
 
 Per Chromium e Firefox ESR vengono creati due collegamenti: uno normale e uno
 con suffisso **(cage)**, che usa lo stesso meccanismo a schermo intero. Se
@@ -1031,6 +1066,8 @@ Voce **Ricarica menu e desktop** oppure `Super + Shift + R`:
 
 Il file sorgente è `~/.config/labwc/help.txt`.
 
+![Guida integrata di labwc](preview/help.png)
+
 ---
 
 ## Tastiera italiana e layout di login
@@ -1258,6 +1295,8 @@ labwc-doctor --fix
 labwc-doctor --fix-system
 ```
 
+![Labwc Doctor](preview/doctor.png)
+
 Verifica:
 
 - labwc e versione minima;
@@ -1280,6 +1319,8 @@ ripara desktop**.
 ---
 
 ## Waybar
+
+![Desktop completo con Waybar](preview/desktop-waybar-blue.png)
 
 Moduli attivi:
 
@@ -1331,6 +1372,10 @@ subito:
 - **Percentuale**: on/off (resta il disegno della batteria);
 - **Icona**: on/off per mostrare o nascondere l'intero indicatore (icona e
   percentuale insieme), con `show_indicator` nel file di configurazione.
+
+| Sinistra | Centro | Destra |
+|---|---|---|
+| ![Indicatore a sinistra](preview/battery-red-left.png) | ![Indicatore al centro](preview/battery-blue-center.png) | ![Indicatore a destra](preview/battery-green-right.png) |
 
 File: `~/.config/labwc/battery-indicator.conf`.
 
@@ -1844,18 +1889,18 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.7) | **69** |
-| Voci/interventi totali nel CHANGELOG | **224** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.8) | **70** |
+| Voci/interventi totali nel CHANGELOG | **228** |
 | Bug corretti | **8** |
 | Nuove funzioni | **24** |
 | Migliorie e ottimizzazioni | **8** |
-| Interventi su temi e interfaccia | **52** |
-| Interventi su installer e compatibilità | **98** |
-| Interventi su documentazione | **7** |
+| Interventi su temi e interfaccia | **53** |
+| Interventi su installer e compatibilità | **99** |
+| Interventi su documentazione | **9** |
 | Altro / note tecniche e manutenzione | **27** |
-| Script nel repository | **56** |
-| File nel repository (esclusi `.specify/` e `.opencode/`) | **147** |
-| Righe di script (Bash e Python) | **17.648** |
+| Script nel repository | **59** |
+| File nel repository (esclusi `.specify/` e `.opencode/`) | **149** |
+| Righe di script (Bash e Python) | **18.046** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo
@@ -1877,9 +1922,32 @@ chiave, quindi ogni voce è contata una sola volta).
 
 ---
 
+## Lingua e traduzioni
+
+Questo è un **progetto italiano**: l’italiano è la lingua predefinita e le
+scelte predefinite di installazione restano in italiano.
+
+È stata comunque aggiunta una **traduzione inglese** di:
+
+- **app** e strumenti grafici del progetto (wizard, Preferenze e interfacce
+  GTK), quando il PC usa una lingua inglese (`LANG`/`LC_ALL` che inizia con
+  `en`);
+- **script** e domande dell’installer;
+- **documentazione**: questa pagina ha una versione inglese in
+  [`README.en.md`](README.en.md).
+
+La lingua si può forzare con `LABWC_Q4OS_LANG=it` oppure `LABWC_Q4OS_LANG=en`.
+Senza variabili, il default resta **italiano**.
+
+🇬🇧 [Read this README in English](README.en.md)
+
+---
+
 ## Licenza
 
 MIT — vedi [LICENSE](LICENSE).
 
 Progetto e design: **reverseloop-dev**.
 Segnalazioni e pull request: https://github.com/reverseloop-dev/labwc-q4os
+
+🇮🇹 **Italiano** · 🇬🇧 [Read this README in English](README.en.md)

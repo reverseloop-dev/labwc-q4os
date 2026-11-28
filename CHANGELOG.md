@@ -2,6 +2,22 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.8]
+
+- **English translation**: new `README.en.md` with 🇬🇧 flag links at the top and
+  bottom of the Italian README. GTK apps (wizard, Preferences) and installer
+  questions switch to English when the PC locale is English
+  (`LABWC_Q4OS_LANG=en` overrides); default remains Italian.
+- **One shell only**: choosing Noctalia removes Waybar/Mako/Fuzzel and
+  `noctalia-data` is removed when switching back to Waybar. Removal now retries
+  with `apt purge` and reports leftovers, so the two shells are not both
+  installed.
+- **Transparency**: README, English README and integrated labwc help state
+  clearly that **FreeTube is third-party open-source software**, not a
+  Google/YouTube product and not ours, with official website and GitHub.
+- **Screenshots**: Cage battery HUD in Firefox and FreeTube, plus full desktop
+  with Waybar and Noctalia (blue theme), added to the README previews.
+
 ## [1.28.7]
 
 - **Q4OS Software Centre in labwc**: la voce `q4os-swcentre.desktop` è

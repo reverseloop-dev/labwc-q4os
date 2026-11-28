@@ -28,6 +28,16 @@ DEFAULTS = {
     "DANGER": "f87171",
 }
 
+sys.path.append(str(SHARE / "scripts"))
+try:
+    from i18n import tr, translate_widget_tree
+except ImportError:
+    def tr(text: str) -> str:
+        return text
+
+    def translate_widget_tree(_widget) -> None:
+        return None
+
 THEMES = [
     ("nordic-cobalt", "Blu — Nordic Cobalt"),
     ("muted-crimson", "Rosso tenue — Muted Crimson"),
@@ -197,6 +207,7 @@ def main() -> int:
         modify.connect("clicked", modify_clicked)
         window.connect("destroy", Gtk.main_quit)
         window.show_all()
+        translate_widget_tree(window)
         window.set_default(quick)
         Gtk.main()
         if result["chosen"]:
@@ -506,26 +517,27 @@ def main() -> int:
             "both": "Chromium + Firefox ESR",
             "firefox": "Firefox ESR",
             "chromium": "Chromium",
-            "none": "nessuno",
+            "none": tr("nessuno"),
         }.get(browser, browser)
+        yes, no = tr("sì"), tr("no")
         lines = [
             f"Browser: {browser_text}",
             f"Shell: {'Noctalia v5' if selected_shell() == 'noctalia' else 'Waybar + Fuzzel'}",
-            f"zram: {'sì' if zram_check.get_active() else 'no'}",
-            f"Swappiness: {'sì' if swappiness_check.get_active() else 'no'}",
-            f"GRUB 1 secondo: {'sì' if grub_check is not None and grub_check.get_active() else 'no'}",
-            f"Touchscreen: {'sì' if touch_check.get_active() else 'no'}",
-            f"qpdfview: {'sì' if pdf_check.get_active() else 'no'}",
-            f"FreeTube: {'sì' if pipe_check.get_active() else 'no'}",
-            f"Tema: {selected_theme()}",
-            f"Tastiera: {keyboard_combo.get_active_text() or 'it'}",
+            f"zram: {yes if zram_check.get_active() else no}",
+            f"Swappiness: {yes if swappiness_check.get_active() else no}",
+            f"{tr('GRUB 1 secondo:')} {yes if grub_check is not None and grub_check.get_active() else no}",
+            f"Touchscreen: {yes if touch_check.get_active() else no}",
+            f"qpdfview: {yes if pdf_check.get_active() else no}",
+            f"FreeTube: {yes if pipe_check.get_active() else no}",
+            f"{tr('Tema:')} {selected_theme()}",
+            f"{tr('Tastiera:')} {keyboard_combo.get_active_text() or 'it'}",
         ]
         if look_check is not None:
-            lines.append(f"LookSwitcher: {'sì' if look_check.get_active() else 'no'}")
+            lines.append(f"LookSwitcher: {yes if look_check.get_active() else no}")
         if sddm_check is not None:
-            lines.append(f"SDDM: {'sì' if sddm_check.get_active() else 'no'}")
+            lines.append(f"SDDM: {yes if sddm_check.get_active() else no}")
         if remove_check.get_parent() is not None and remove_check.get_active():
-            lines.append("L'altro browser verrà disinstallato")
+            lines.append(tr("L'altro browser verrà disinstallato"))
         summary_label.set_text("\n".join(lines))
 
     # --- initial state ----------------------------------------------------
@@ -538,13 +550,13 @@ def main() -> int:
         current["index"] = max(0, min(index, len(pages) - 1))
         name, _label, widget = pages[current["index"]]
         stack.set_visible_child(widget)
-        step_label.set_text(f"Passo {current['index'] + 1} di {len(pages)}")
+        step_label.set_text(f"{tr('Passo')} {current['index'] + 1} {tr('di')} {len(pages)}")
         back.set_sensitive(current["index"] > 0)
         if current["index"] == len(pages) - 1:
             refresh_summary()
-            forward.set_label("Installa")
+            forward.set_label(tr("Installa"))
         else:
-            forward.set_label("Avanti")
+            forward.set_label(tr("Avanti"))
 
     def finish() -> None:
         browser = selected_browser()
@@ -580,6 +592,7 @@ def main() -> int:
 
     show(0)
     window.show_all()
+    translate_widget_tree(window)
     window.set_default(forward)
     Gtk.main()
     return 0 if finished["value"] else 1

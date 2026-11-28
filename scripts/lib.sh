@@ -42,10 +42,54 @@ err_trap() {
     exit 1
 }
 
+# Lingua: italiano di default; inglese se il PC usa una locale en_*.
+labwc_lang() {
+    case "${LABWC_Q4OS_LANG:-}" in
+        it|en) printf '%s\n' "$LABWC_Q4OS_LANG"; return 0 ;;
+    esac
+    local value
+    for value in "${LANGUAGE:-}" "${LC_ALL:-}" "${LANG:-}"; do
+        case "${value,,}" in
+            en*) printf 'en\n'; return 0 ;;
+        esac
+    done
+    printf 'it\n'
+}
+
+LABWC_LANG="$(labwc_lang)"
+export LABWC_Q4OS_LANG="$LABWC_LANG"
+declare -gA LABWC_I18N_EN=()
+
+labwc_i18n_load() {
+    [ "$LABWC_LANG" = "en" ] || return 0
+    local file="${LABWC_Q4OS_I18N:-$(dirname "${BASH_SOURCE[0]}")/i18n-en.txt}"
+    [ -r "$file" ] || return 0
+    local it en
+    while IFS='|' read -r it en; do
+        case "$it" in ""|\#*) continue ;; esac
+        LABWC_I18N_EN["$it"]="$en"
+    done <"$file"
+}
+
+# Traduce una stringa esatta; se manca la traduzione resta l'italiano.
+t() {
+    local text="$1"
+    [ "$LABWC_LANG" = "en" ] || { printf '%s' "$text"; return 0; }
+    local value="${LABWC_I18N_EN[$text]:-}"
+    printf '%s' "${value:-$text}"
+}
+
+labwc_i18n_load
+
 # Prompt si/no. Primo argomento: domanda. Secondo: default (yes/no).
 ask_yes_no() {
     local question="$1" default="${2:-yes}" answer prompt
-    if [ "$default" = "yes" ]; then prompt="[S/n]"; else prompt="[s/N]"; fi
+    question="$(t "$question")"
+    if [ "$default" = "yes" ]; then
+        if [ "$LABWC_LANG" = "en" ]; then prompt="[Y/n]"; else prompt="[S/n]"; fi
+    else
+        if [ "$LABWC_LANG" = "en" ]; then prompt="[y/N]"; else prompt="[s/N]"; fi
+    fi
 
     # Senza terminale interattivo usa il default (utile in CI)
     if [ ! -r /dev/tty ]; then
@@ -61,7 +105,7 @@ ask_yes_no() {
             "") [ "$default" = "yes" ] && return 0 || return 1 ;;
             s|si|sì|y|yes) return 0 ;;
             n|no) return 1 ;;
-            *) printf 'Rispondere con S oppure N.\n' >/dev/tty ;;
+            *) printf '%s\n' "$(t 'Rispondere con S oppure N.')" >/dev/tty ;;
         esac
     done
 }
@@ -70,6 +114,7 @@ ask_yes_no() {
 ask_choice() {
     local question="$1" default="$2"; shift 2
     local answer
+    question="$(t "$question")"
     if [ ! -r /dev/tty ]; then
         printf '%s\n' "$default"
         return
@@ -85,23 +130,26 @@ ask_choice() {
                 return
             fi
         done
-        printf 'Scelta non valida. Opzioni: %s\n' "$*" >/dev/tty
+        printf '%s %s\n' "$(t 'Scelta non valida. Opzioni:')" "$*" >/dev/tty
     done
 }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
 note() {
+    local text
+    text="$(t "$*")"
     if [ -r /dev/tty ]; then
-        printf '  %s\n' "$*" >/dev/tty
+        printf '  %s\n' "$text" >/dev/tty
     else
-        printf '  %s\n' "$*"
+        printf '  %s\n' "$text"
     fi
 }
 
 # Prompt libero con default e validazione regex opzionale.
 ask_input() {
     local question="$1" default="$2" pattern="${3:-}" answer
+    question="$(t "$question")"
     if [ ! -r /dev/tty ]; then
         printf '%s\n' "$default"
         return

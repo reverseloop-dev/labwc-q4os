@@ -427,6 +427,14 @@ CAGE (kiosk) E BATTERIA:  • le app in Cage passano da labwc-cage-app; il HUD b
     FreeTube) o via WebDriver BiDi (Firefox)
   • Cage mostra un solo client e non ha layer-shell: il HUD sta dentro l'app
 
+TRASPARENZA — FREETUBE (TERZE PARTI):
+  • FreeTube è software libero/open source di terze parti, NON un prodotto
+    Google/YouTube e non è affiliato a Google/YouTube
+  • non è un prodotto di reverseloop-dev o labwc-q4os: lo installiamo soltanto
+  • sito ufficiale: https://freetubeapp.io/
+    codice: https://github.com/FreeTubeApp/FreeTube
+  • non controlliamo il suo codice e non diamo garanzie sul suo funzionamento
+
 LOGIN (SDDM):
   • un logo reverseloop-dev grande e centrato nei tre temi, con 2 cm di margine
     a sinistra e a destra, tinto con il colore del tema e molto trasparente

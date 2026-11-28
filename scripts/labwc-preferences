@@ -37,6 +37,16 @@ BAR_POSITIONS = ("top", "bottom")
 ROOT_LOGIN = Path("/usr/local/libexec/labwc-q4os/login-theme-apply")
 VALID_LOGIN = ("nordic-cobalt", "muted-crimson", "sage-emerald")
 
+sys.path.append(str(SHARE / "scripts"))
+try:
+    from i18n import tr, translate_widget_tree
+except ImportError:
+    def tr(text: str) -> str:
+        return text
+
+    def translate_widget_tree(_widget) -> None:
+        return None
+
 
 def colors() -> dict[str, str]:
     theme = "nordic-cobalt"
@@ -419,6 +429,7 @@ class Preferences:
         outer.pack_end(signature, False, False, 0)
 
         self.window.show_all()
+        translate_widget_tree(self.window)
 
     def css(self, c: dict[str, str]) -> str:
         return f"""
@@ -496,19 +507,19 @@ class Preferences:
 
     def apply_login(self, variant: str) -> tuple[bool, str]:
         if not ROOT_LOGIN.is_file():
-            return False, "Helper login mancante: esegui install.sh."
+            return False, tr("Helper login mancante: esegui install.sh.")
         command = [str(ROOT_LOGIN), variant]
         if os.geteuid() != 0:
             if not shutil.which("pkexec"):
-                return False, "pkexec non disponibile: impossibile chiedere la password."
+                return False, tr("pkexec non disponibile: impossibile chiedere la password.")
             command = ["pkexec", str(ROOT_LOGIN), variant]
         result = subprocess.run(command, capture_output=True, text=True, check=False)
         detail = (result.stdout or result.stderr or "").strip().splitlines()
         message = detail[-1] if detail else ""
         if result.returncode == 0:
-            return True, message or f"Tema login applicato: {variant}"
+            return True, message or f"{tr('Tema login applicato:')} {variant}"
         if result.returncode in (126, 127):
-            return False, "Autorizzazione annullata."
+            return False, tr("Autorizzazione annullata.")
         return False, message or f"Errore login (codice {result.returncode})."
 
     def on_login_switch(self, switch, _param) -> None:
@@ -516,7 +527,7 @@ class Preferences:
             self._login_busy = True
             switch.set_active(not switch.get_active())
             self._login_busy = False
-            self.status.set_text("Attendi: aggiornamento del login già in corso.")
+            self.status.set_text(tr("Attendi: aggiornamento del login già in corso."))
             return
         follow = switch.get_active()
         _, variant = self.login_state()
@@ -525,14 +536,14 @@ class Preferences:
         try:
             self.write_login(follow, variant)
         except OSError as exc:
-            self.status.set_text(f"Errore login: {exc}")
+            self.status.set_text(f"{tr('Errore login:')} {exc}")
             return
         if not follow:
             self.status.set_text(
-                "Il login non segue più lo sfondo: scegli il tema da Schermata di login."
+                tr("Il login non segue più lo sfondo: scegli il tema da Schermata di login.")
             )
             return
-        self.status.set_text("Aggiornamento della schermata di login…")
+        self.status.set_text(tr("Aggiornamento della schermata di login…"))
         self._login_busy = True
 
         def worker() -> None:
@@ -557,7 +568,7 @@ class Preferences:
     def apply_theme(self, theme_id: str) -> None:
         apply = BIN / "labwc-theme-apply"
         if not apply.is_file():
-            self.status.set_text("labwc-theme-apply non trovato.")
+            self.status.set_text(tr("labwc-theme-apply non trovato."))
             return
         self.status.set_text(f"Applicazione tema {theme_id}…")
 
@@ -579,7 +590,7 @@ class Preferences:
 
     def theme_done(self, theme_id: str, ok: bool) -> bool:
         if ok:
-            self.status.set_text(f"Tema applicato: {theme_id}")
+            self.status.set_text(f"{tr('Tema applicato:')} {theme_id}")
         else:
             self.status.set_text(
                 f"Tema {theme_id}: applicazione parziale o annullata (controlla i permessi)."
@@ -602,11 +613,11 @@ class Preferences:
             ENV_FILE.parent.mkdir(parents=True, exist_ok=True)
             ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
         except OSError as exc:
-            self.status.set_text(f"Errore tastiera: {exc}")
+            self.status.set_text(f"{tr('Errore tastiera:')} {exc}")
             return
 
         primary = value.split(",", 1)[0]
-        self.status.set_text("Layout labwc aggiornato. Applico il login…")
+        self.status.set_text(tr("Layout labwc aggiornato. Applico il login…"))
 
         def worker() -> None:
             if shutil.which("pkexec") and shutil.which("localectl"):
@@ -626,7 +637,7 @@ class Preferences:
 
         GLib.idle_add(
             lambda: self.status.set_text(
-                "Tastiera impostata. Riavvia la sessione per applicarla a labwc."
+                tr("Tastiera impostata. Riavvia la sessione per applicarla a labwc.")
             )
             and False
         )
@@ -637,7 +648,7 @@ class Preferences:
             subprocess.Popen([str(script), str(number)], start_new_session=True)
             self.status.set_text(f"Desktop {number} selezionato.")
         else:
-            self.status.set_text("labwc-desktop non trovato.")
+            self.status.set_text(tr("labwc-desktop non trovato."))
 
     def on_battery_pos(self, _widget=None) -> None:
         self.save_battery()
@@ -656,9 +667,9 @@ class Preferences:
         try:
             apply_bar_position(position)
         except OSError as exc:
-            self.status.set_text(f"Errore posizione barra: {exc}")
+            self.status.set_text(f"{tr('Errore posizione barra:')} {exc}")
             return
-        self.status.set_text("Posizione barra aggiornata.")
+        self.status.set_text(tr("Posizione barra aggiornata."))
 
     def save_battery(self) -> None:
         position = self.battery_pos.get_active_id() or "left"
@@ -667,16 +678,16 @@ class Preferences:
         try:
             write_battery_settings(position, show_percent, show_indicator)
         except OSError as exc:
-            self.status.set_text(f"Errore indicatore batteria: {exc}")
+            self.status.set_text(f"{tr('Errore indicatore batteria:')} {exc}")
             return
-        self.status.set_text("Indicatore batteria aggiornato.")
+        self.status.set_text(tr("Indicatore batteria aggiornato."))
 
     def spawn(self, command: Path) -> None:
         if not command.is_file():
-            self.status.set_text(f"Comando non trovato: {command.name}")
+            self.status.set_text(f"{tr('Comando non trovato:')} {command.name}")
             return
         subprocess.Popen([str(command)], start_new_session=True)
-        self.status.set_text(f"Aperto: {command.name}")
+        self.status.set_text(f"{tr('Aperto:')} {command.name}")
 
     def on_destroy(self, *_args) -> None:
         # Menu e categorie possono essere stati modificati dalle app aperte

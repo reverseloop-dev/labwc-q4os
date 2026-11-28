@@ -1799,7 +1799,18 @@ remove_shell_packages() {
     if sudo env DEBIAN_FRONTEND=noninteractive apt-get remove -y "${to_remove[@]}"; then
         ok "Rimossi: ${to_remove[*]}"
     else
-        warn "Rimozione non riuscita: ${to_remove[*]}. Restano installati ma non verranno avviati."
+        warn "Rimozione non riuscita: ${to_remove[*]}. Provo con purge."
+    fi
+    local -a leftovers=()
+    for pkg in "$@"; do
+        dpkg -s "$pkg" >/dev/null 2>&1 && leftovers+=("$pkg")
+    done
+    if [ "${#leftovers[@]}" -gt 0 ]; then
+        if sudo env DEBIAN_FRONTEND=noninteractive apt-get purge -y "${leftovers[@]}"; then
+            ok "Purgati: ${leftovers[*]}"
+        else
+            warn "Shell doppia: restano ${leftovers[*]}; verrà avviata solo quella scelta."
+        fi
     fi
 }
 
@@ -1853,7 +1864,8 @@ Aggiorna a Q4OS 6 oppure usa una release Debian 13 o successiva."
     elif [ "$power_conflict" -eq 1 ]; then
         info "Risparmio energetico: altro gestore presente, TLP non installato."
     fi
-    if [ -x /usr/sbin/tlp ] || command -v tlp >/dev/null 2>&1; then
+    if [ "$power_conflict" -eq 0 ] &&
+        { [ -x /usr/sbin/tlp ] || command -v tlp >/dev/null 2>&1; }; then
         sudo systemctl enable --now tlp.service >/dev/null 2>&1 ||
             warn "TLP installato ma il servizio non è stato avviato."
     fi
@@ -1947,7 +1959,7 @@ if [ "$SKIP_APT" -ne 1 ] && have apt-get; then
     if [ "$WANT_SHELL" = "noctalia" ]; then
         remove_shell_packages waybar mako-notifier fuzzel
     else
-        remove_shell_packages noctalia
+        remove_shell_packages noctalia noctalia-data
     fi
 elif [ "$WANT_SHELL" = "noctalia" ]; then
     warn "Noctalia scelto con --skip-apt: Waybar/Fuzzel non vengono rimossi (non verranno avviati)."
@@ -2399,6 +2411,10 @@ install -m 0644 "$REPO_DIR/configs/logo/rl-dev.png" "$SHARE/logo/rl-dev.png"
 install -m 0755 "$REPO_DIR/scripts/generate-icons.py" "$SHARE/scripts/generate-icons.py"
 install -m 0755 "$REPO_DIR/scripts/generate-login-logo.py" "$SHARE/scripts/generate-login-logo.py"
 install -m 0755 "$REPO_DIR/scripts/render-menu.py" "$SHARE/scripts/render-menu.py"
+install -m 0644 "$REPO_DIR/scripts/i18n.py" "$SHARE/scripts/i18n.py"
+install -m 0644 "$REPO_DIR/scripts/i18n.py" "$BIN/i18n.py"
+install -d "$SHARE/i18n"
+install -m 0644 "$REPO_DIR/scripts/i18n-en.json" "$SHARE/i18n/en.json"
 install -m 0755 "$REPO_DIR/scripts/labwc-theme-apply" "$SHARE/scripts/labwc-theme-apply"
 install -m 0755 "$REPO_DIR/scripts/labwc-sysinfo" "$SHARE/scripts/labwc-sysinfo"
 install -m 0644 "$REPO_DIR/scripts/help.txt" "$SHARE/help.txt"

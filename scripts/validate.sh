@@ -28,7 +28,7 @@ done < <(find . -path ./.git -prune -o -type f \( -name '*.sh' -o -path './scrip
 # --- 2. sintassi Python ------------------------------------------------------
 check "sintassi Python"
 PYCACHE_DIR="$(mktemp -d)"
-if PYTHONPYCACHEPREFIX="$PYCACHE_DIR" python3 -m py_compile scripts/generate-wallpapers.py scripts/generate-login-logo.py scripts/render-menu.py scripts/labwc-zram scripts/labwc-bluetooth scripts/labwc-cage-hud scripts/labwc-app-manager scripts/labwc-update-gui scripts/labwc-login-theme scripts/labwc-fuzzel-apps scripts/labwc-preferences scripts/labwc-install-wizard scripts/freetube-close-overlay scripts/labwc-battery-indicator scripts/labwc-menu-watch scripts/generate-icons.py scripts/battery-native-host; then
+if PYTHONPYCACHEPREFIX="$PYCACHE_DIR" python3 -m py_compile scripts/generate-wallpapers.py scripts/generate-login-logo.py scripts/render-menu.py scripts/labwc-zram scripts/labwc-bluetooth scripts/labwc-cage-hud scripts/labwc-app-manager scripts/labwc-update-gui scripts/labwc-login-theme scripts/labwc-fuzzel-apps scripts/labwc-preferences scripts/labwc-install-wizard scripts/freetube-close-overlay scripts/labwc-battery-indicator scripts/labwc-menu-watch scripts/i18n.py scripts/generate-icons.py scripts/battery-native-host; then
     pass "Python: sfondi, logo login, menu, zram, bluetooth, HUD batteria, app manager, update GUI, login, fuzzel, preferences, overlay FreeTube, batteria, icone"
 else
     bad "py_compile"
@@ -142,6 +142,14 @@ if python3 scripts/labwc-menu-watch --self-test | grep -q 'SELFTEST_OK' &&
     pass "labwc-menu-watch --self-test/--help"
 else
     bad "labwc-menu-watch --self-test/--help"
+fi
+if LABWC_Q4OS_LANG=en python3 -c 'import sys; sys.path.insert(0, "scripts"); import i18n; assert i18n.language() == "en"; assert i18n.tr("Chiudi") == "Close"' &&
+    env -u LABWC_Q4OS_LANG -u LANGUAGE -u LC_ALL LANG=it_IT.UTF-8 python3 -c 'import sys; sys.path.insert(0, "scripts"); import i18n; assert i18n.language() == "it"; assert i18n.tr("Chiudi") == "Chiudi"' &&
+    env -u LABWC_Q4OS_LANG -u LANGUAGE -u LC_ALL -u LANG python3 -c 'import sys; sys.path.insert(0, "scripts"); import i18n; assert i18n.language() == "it"' &&
+    LABWC_Q4OS_LANG=en bash -c 'source scripts/lib.sh; [ "$(t "Installare FreeTube?")" = "Install FreeTube?" ]'; then
+    pass "traduzioni: app e script (en) e default italiano"
+else
+    bad "traduzioni: app e script"
 fi
 if python3 - <<'PY'
 import importlib.machinery
