@@ -63,7 +63,7 @@ existing sessions or freedom of choice.
 [![Wayland](https://img.shields.io/badge/Wayland-labwc-3b82f6?style=flat-square)](https://labwc.github.io)
 [![License](https://img.shields.io/badge/license-MIT-4d9375?style=flat-square)](LICENSE)
 
-> **reverseloop-dev** · https://github.com/reverseloop-dev/labwc-q4os · **v1.27.3**
+> **reverseloop-dev** · https://github.com/reverseloop-dev/labwc-q4os · **v1.28.8**
 
 ---
 
@@ -1874,18 +1874,18 @@ each entry is counted only once).
 
 | Indicator | Value |
 | --- | ---: |
-| Release sections in the CHANGELOG (from 1.0 to 1.28.7) | **69** |
-| Total entries/changes in the CHANGELOG | **224** |
+| Release sections in the CHANGELOG (from 1.0 to 1.28.8) | **70** |
+| Total entries/changes in the CHANGELOG | **228** |
 | Bugs fixed | **8** |
 | New features | **24** |
 | Improvements and optimizations | **8** |
-| Theme and interface changes | **52** |
-| Installer and compatibility changes | **98** |
-| Documentation changes | **7** |
+| Theme and interface changes | **53** |
+| Installer and compatibility changes | **99** |
+| Documentation changes | **9** |
 | Other / technical notes and maintenance | **27** |
-| Scripts in the repository | **56** |
-| Files in the repository (excluding `.specify/` and `.opencode/`) | **147** |
-| Lines of script code (Bash and Python) | **17.648** |
+| Scripts in the repository | **59** |
+| Files in the repository (excluding `.specify/` and `.opencode/`) | **149** |
+| Lines of script code (Bash and Python) | **18.046** |
 | Included themes | **3** |
 
 ### What changed over time
