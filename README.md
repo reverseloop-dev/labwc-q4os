@@ -188,6 +188,15 @@ avviato con le opzioni Wayland e le decorazioni richieste.
 
 ## Correzioni recenti
 
+- **Tema mantenuto**: aggiornamento rapido e cambio shell non riportano più il
+  tema a Nordic Cobalt; `~/.config/labwc/theme` ha priorità sulle opzioni
+  salvate in `/etc/labwc-q4os/install-options`.
+- **Barre in alto e niente schermo nero**: posizione predefinita **alta** per
+  Waybar e Noctalia (scritta anche nell’overlay `99-labwc-q4os.toml`). Nel
+  passaggio Noctalia → Waybar lo sfondo parte e viene verificato **prima** di
+  fermare Noctalia; Waybar riprova se esce subito.
+- **Risparmio energetico**: TLP (`tlp`, `tlp-rdw`) installato e abilitato se
+  non c’è un altro gestore; resta attivo anche in **Cage**.
 - **Scala dello schermo**: due slider identici, uno per le **finestre** e uno
   per il **menu**. Quello del menu ridimensiona anche i titoli delle finestre
   (font in `rc.xml` e padding in `themerc-override`); prima il menu restava
@@ -800,6 +809,11 @@ Il cambio tema aggiorna in tempo reale:
 - `~/.config/wlogout/style.css`;
 - lo sfondo del desktop.
 
+Il tema scelto resta in `~/.config/labwc/theme` e **non viene riportato a
+Nordic Cobalt** dagli aggiornamenti rapidi o dal cambio shell: quel file ha
+priorità sulle opzioni salvate dall’installer. Con Noctalia la palette segue
+lo sfondo del tema.
+
 Comandi:
 
 ```bash
@@ -1267,7 +1281,11 @@ Moduli attivi:
 
 La posizione della barra (alto o basso) si sceglie da **Preferenze della
 scrivania Labwc** ed è salvata in `~/.config/labwc/bar-position`: vale sia per
-Waybar sia per Noctalia.
+Waybar sia per Noctalia. Il **default è alto**; la scelta viene scritta anche
+nella configurazione Noctalia (`99-labwc-q4os.toml`) e applicata via IPC con
+retry. Passando da Noctalia a Waybar lo sfondo viene avviato e verificato prima
+di fermare Noctalia, quindi non resta lo schermo nero; Waybar riprova una volta
+se il primo avvio fallisce.
 
 Il modulo workspace sperimentale (`wlr/workspaces`) non è incluso nel pacchetto
 Waybar di Debian. La barra usa quindi la **taskbar** con le finestre aperte; per
@@ -1810,18 +1828,18 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.27.3) | **56** |
-| Voci/interventi totali nel CHANGELOG | **176** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.4) | **66** |
+| Voci/interventi totali nel CHANGELOG | **219** |
 | Bug corretti | **8** |
-| Nuove funzioni | **22** |
-| Migliorie e ottimizzazioni | **4** |
-| Interventi su temi e interfaccia | **43** |
-| Interventi su installer e compatibilità | **79** |
-| Interventi su documentazione | **3** |
-| Altro / note tecniche e manutenzione | **17** |
-| Script nel repository | **54** |
-| File nel repository (esclusi `.specify/` e `.opencode/`) | **128** |
-| Righe di script (Bash e Python) | **16.476** |
+| Nuove funzioni | **23** |
+| Migliorie e ottimizzazioni | **8** |
+| Interventi su temi e interfaccia | **50** |
+| Interventi su installer e compatibilità | **96** |
+| Interventi su documentazione | **7** |
+| Altro / note tecniche e manutenzione | **27** |
+| Script nel repository | **55** |
+| File nel repository (esclusi `.specify/` e `.opencode/`) | **143** |
+| Righe di script (Bash e Python) | **17.242** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo
