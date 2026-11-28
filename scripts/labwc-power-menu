@@ -101,11 +101,25 @@ do_action() {
             fi
             ;;
         logout)
-            if command -v labwc >/dev/null 2>&1; then
-                labwc --exit >/dev/null 2>&1 || pkill -TERM -x labwc >/dev/null 2>&1 || true
-            else
-                error_dialog "labwc non trovato."
+            # Non basta "labwc --exit": il wrapper di sessione lo riavvia
+            # subito. Per uscire davvero va terminata la sessione logind.
+            session_id="${XDG_SESSION_ID:-}"
+            if [ -z "$session_id" ] && command -v loginctl >/dev/null 2>&1; then
+                session_id="$(loginctl show-session self -p Id --value 2>/dev/null || true)"
             fi
+            if [ -n "$session_id" ] && command -v loginctl >/dev/null 2>&1 &&
+                loginctl terminate-session "$session_id" >/dev/null 2>&1; then
+                exit 0
+            fi
+            # Fallback: chiude il wrapper di sessione, poi il compositore.
+            wrapper_pid="$(pgrep -f '/usr/local/libexec/labwc-q4os/labwc-session' 2>/dev/null | head -n1 || true)"
+            if [ -z "$wrapper_pid" ]; then
+                wrapper_pid="$(pgrep -f 'labwc-session-launch' 2>/dev/null | head -n1 || true)"
+            fi
+            if [ -n "$wrapper_pid" ]; then
+                kill -TERM "$wrapper_pid" 2>/dev/null || true
+            fi
+            pkill -TERM -x labwc >/dev/null 2>&1 || true
             ;;
         suspend)
             confirm "Sospendere il sistema?" || return 0

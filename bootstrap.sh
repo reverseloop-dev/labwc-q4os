@@ -11,7 +11,7 @@ set -euo pipefail
 REPO_URL="https://github.com/reverseloop-dev/labwc-q4os.git"
 REPO_HTTPS="https://github.com/reverseloop-dev/labwc-q4os"
 CACHE="${LABWC_Q4OS_CACHE:-$HOME/.cache/labwc-q4os-src}"
-MANIFEST_SHA256="652357a1d704bb6a1e7431c21d2c2d4eb2ca5f5d14a9c02ea1400eecc6a0620c"
+MANIFEST_SHA256="ab8e872bb7a23d4ad06cdc4779ec0c61635944b8520a1a96851e620c01e574a8"
 
 die() { printf '[labwc-q4os] ERRORE: %s\n' "$*" >&2; exit 1; }
 

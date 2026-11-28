@@ -2,6 +2,12 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.9]
+
+- **Esci dalla sessione** ora funziona davvero: prima `labwc --exit` veniva
+  riavviato dal wrapper. Ora `labwc-power-menu` termina la sessione logind
+  (`loginctl terminate-session`) e, solo come fallback, segnala il wrapper.
+
 ## [1.28.8]
 
 - **English translation**: new `README.en.md` with 🇬🇧 flag links at the top and
