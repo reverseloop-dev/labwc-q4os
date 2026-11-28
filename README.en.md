@@ -1874,9 +1874,9 @@ each entry is counted only once).
 
 | Indicator | Value |
 | --- | ---: |
-| Release sections in the CHANGELOG (from 1.0 to 1.28.9) | **71** |
-| Total entries/changes in the CHANGELOG | **229** |
-| Bugs fixed | **9** |
+| Release sections in the CHANGELOG (from 1.0 to 1.28.10) | **72** |
+| Total entries/changes in the CHANGELOG | **230** |
+| Bugs fixed | **10** |
 | New features | **24** |
 | Improvements and optimizations | **8** |
 | Theme and interface changes | **53** |
@@ -1885,7 +1885,7 @@ each entry is counted only once).
 | Other / technical notes and maintenance | **27** |
 | Scripts in the repository | **59** |
 | Files in the repository (excluding `.specify/` and `.opencode/`) | **149** |
-| Lines of script code (Bash and Python) | **18.065** |
+| Lines of script code (Bash and Python) | **18.069** |
 | Included themes | **3** |
 
 ### What changed over time

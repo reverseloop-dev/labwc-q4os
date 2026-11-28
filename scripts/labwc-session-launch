@@ -168,6 +168,11 @@ touch "$STATE/cage-supported" 2>/dev/null || true
 while :; do
     labwc -C "$XDG_CONFIG_HOME/labwc"
     status=$?
+    if [ -f "$STATE/session-exit" ]; then
+        rm -f "$STATE/session-exit" 2>/dev/null || true
+        printf 'logout richiesto dalla sessione: termino senza riavviare labwc\n' >>"$LOG"
+        exit 0
+    fi
     if [ -s "$CAGE_REQUEST" ]; then
         cage_cmd="$(cat "$CAGE_REQUEST")"
         rm -f "$CAGE_REQUEST"

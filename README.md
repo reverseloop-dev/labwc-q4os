@@ -1912,9 +1912,9 @@ chiave, quindi ogni voce è contata una sola volta).
 
 | Indicatore | Valore |
 | --- | ---: |
-| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.9) | **71** |
-| Voci/interventi totali nel CHANGELOG | **229** |
-| Bug corretti | **9** |
+| Sezioni di release nel CHANGELOG (dalla 1.0 alla 1.28.10) | **72** |
+| Voci/interventi totali nel CHANGELOG | **230** |
+| Bug corretti | **10** |
 | Nuove funzioni | **24** |
 | Migliorie e ottimizzazioni | **8** |
 | Interventi su temi e interfaccia | **53** |
@@ -1923,7 +1923,7 @@ chiave, quindi ogni voce è contata una sola volta).
 | Altro / note tecniche e manutenzione | **27** |
 | Script nel repository | **59** |
 | File nel repository (esclusi `.specify/` e `.opencode/`) | **149** |
-| Righe di script (Bash e Python) | **18.065** |
+| Righe di script (Bash e Python) | **18.069** |
 | Temi inclusi | **3** |
 
 ### Cosa è cambiato nel tempo

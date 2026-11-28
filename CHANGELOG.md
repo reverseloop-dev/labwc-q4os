@@ -2,6 +2,13 @@
 
 Tutte le modifiche importanti del progetto. Formato ispirato a Keep a Changelog.
 
+## [1.28.10]
+
+- **Logout senza schermo nero**: `Esci dalla sessione` non usa più
+  `loginctl terminate-session` (che faceva crashare l'helper SDDM). Scrive
+  `session-exit`, labwc esce e `labwc-session-launch` termina la sessione in
+  modo pulito, così SDDM mostra subito la schermata di login.
+
 ## [1.28.9]
 
 - **Esci dalla sessione** ora funziona davvero: prima `labwc --exit` veniva

@@ -101,8 +101,15 @@ do_action() {
             fi
             ;;
         logout)
-            # Non basta "labwc --exit": il wrapper di sessione lo riavvia
-            # subito. Per uscire davvero va terminata la sessione logind.
+            # Il wrapper riavvia labwc: per uscire davvero gli si chiede di
+            # terminare la sessione con un file, così SDDM riapre il login.
+            exit_state="${XDG_STATE_HOME:-$HOME/.local/state}/labwc-q4os"
+            mkdir -p "$exit_state" 2>/dev/null || true
+            if : >"$exit_state/session-exit" 2>/dev/null; then
+                pkill -TERM -x labwc >/dev/null 2>&1 || true
+                exit 0
+            fi
+            # Fallback per sessioni vecchie senza supporto al file.
             session_id="${XDG_SESSION_ID:-}"
             if [ -z "$session_id" ] && command -v loginctl >/dev/null 2>&1; then
                 session_id="$(loginctl show-session self -p Id --value 2>/dev/null || true)"
@@ -110,14 +117,6 @@ do_action() {
             if [ -n "$session_id" ] && command -v loginctl >/dev/null 2>&1 &&
                 loginctl terminate-session "$session_id" >/dev/null 2>&1; then
                 exit 0
-            fi
-            # Fallback: chiude il wrapper di sessione, poi il compositore.
-            wrapper_pid="$(pgrep -f '/usr/local/libexec/labwc-q4os/labwc-session' 2>/dev/null | head -n1 || true)"
-            if [ -z "$wrapper_pid" ]; then
-                wrapper_pid="$(pgrep -f 'labwc-session-launch' 2>/dev/null | head -n1 || true)"
-            fi
-            if [ -n "$wrapper_pid" ]; then
-                kill -TERM "$wrapper_pid" 2>/dev/null || true
             fi
             pkill -TERM -x labwc >/dev/null 2>&1 || true
             ;;
