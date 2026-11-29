@@ -164,8 +164,8 @@ def main(argv=None) -> int:
         description="Rigenera il menu labwc quando cambiano le applicazioni.",
     )
     parser.add_argument(
-        "--interval", type=float, default=2.0,
-        help="secondi tra un controllo e l'altro (default 2)",
+        "--interval", type=float, default=15.0,
+        help="secondi tra un controllo e l'altro (default 15)",
     )
     parser.add_argument(
         "--once", action="store_true",

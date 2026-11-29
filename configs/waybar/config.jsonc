@@ -27,7 +27,7 @@
     ],
     "custom/desktop": {
         "exec": "sh -c 'exec $HOME/.local/bin/labwc-desktop-status'",
-        "interval": 2,
+        "interval": 5,
         "format": "{}",
         "tooltip": true,
         "tooltip-format": "Desktop 1–4 · click per selezionare",
@@ -100,12 +100,12 @@
         "on-click": "zenity --info --title='Batteria' --text=\"$(upower -i $(upower -e | grep BAT) | grep -E 'state|percentage|time to empty')\""
     },
     "cpu": {
-        "interval": 3,
+        "interval": 5,
         "format": "CPU  {usage}%",
         "tooltip": false
     },
     "memory": {
-        "interval": 5,
+        "interval": 10,
         "format": "RAM  {percentage}%",
         "tooltip-format": "{used:0.1f} GiB usati su {total:0.1f} GiB"
     },

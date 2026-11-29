@@ -29,6 +29,7 @@ export XDG_SESSION_DESKTOP=labwc
 STATE="$XDG_STATE_HOME/labwc-q4os"
 LOG="$STATE/session.log"
 mkdir -p "$STATE" 2>/dev/null || true
+rm -f "$STATE/session-ready" 2>/dev/null || true
 printf '\n===== labwc-session-launch %s (HOME=%s) =====\n' \
     "$(date '+%Y-%m-%d %H:%M:%S')" "$HOME" >>"$LOG" 2>&1
 
@@ -127,7 +128,6 @@ printf 'exec labwc\n' >>"$LOG"
         attempt=$((attempt + 1))
         sleep 0.25
     done
-    sleep 2.5
     shell_mode=""
     [ -r "$XDG_CONFIG_HOME/labwc/shell" ] &&
         shell_mode="$(tr -d '[:space:]' < "$XDG_CONFIG_HOME/labwc/shell")"
@@ -153,6 +153,16 @@ printf 'exec labwc\n' >>"$LOG"
         WAYLAND_DISPLAY="$(basename "$watch_socket")"
         export WAYLAND_DISPLAY
     fi
+    # Il marker scritto da labwc-session-start evita di aspettare un tempo
+    # fisso: appena la sessione è pronta il watchdog esce.
+    ready=0
+    for _ in $(seq 1 20); do
+        [ -f "$STATE/session-ready" ] && { ready=1; break; }
+        pgrep -x "$expected" >/dev/null 2>&1 && { ready=1; break; }
+        sleep 0.25
+    done
+    [ "$ready" -eq 1 ] ||
+        printf 'sessione non pronta dopo 5s: verifico la shell %s\n' "$expected" >>"$LOG"
     if ! pgrep -x "$expected" >/dev/null 2>&1 &&
         ! pgrep -f 'labwc-session-start' >/dev/null 2>&1; then
         printf 'shell %s non attiva dopo il login: avvio labwc-session-start\n' \

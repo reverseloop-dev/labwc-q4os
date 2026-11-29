@@ -86,7 +86,7 @@
 
     <!-- Launcher e terminale -->
     <keybind key="W-Return">
-      <action name="Execute" command="terminator" />
+      <action name="Execute" command="sh -c 'exec &quot;$HOME/.local/bin/labwc-terminal&quot;'" />
     </keybind>
     <keybind key="W-d">
       <action name="Execute" command="fuzzel" />

@@ -41,6 +41,8 @@ SHARE="${XDG_DATA_HOME:-$HOME/.local/share}/labwc-q4os"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/labwc-q4os"
 BIN="$HOME/.local/bin"
 BACKUP_ROOT="$STATE/backups"
+BACKUP_KEEP=3
+BACKUP_FAILED=0
 BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
 
 THEME=""
@@ -68,6 +70,11 @@ WANT_SDDM=""
 SDDM_ENABLED=0
 XKB_LAYOUT=""
 WANT_SHELL=""
+WANT_TERMINAL=""
+MINIMAL=0
+PLAN_ONLY=0
+RESTORE_ID=""
+LIST_BACKUPS=0
 
 usage() {
     cat <<'EOF'
@@ -101,11 +108,15 @@ Opzioni:
   --quick             Aggiorna senza domande, usando le opzioni salvate
   --configure         Chiedi comunque tutti i parametri prima di aggiornare
   --shell NOME        Shell desktop: waybar|noctalia (default: waybar)
+  --terminal NOME     Terminale: foot|terminator (default: foot)
+  --minimal           Solo pacchetti base, senza opzionali consigliati
+  --plan, --dry-run   Mostra piano pacchetti e delta APT, senza installare
   --swappiness N      Imposta vm.swappiness a N (0-200)
   --no-swappiness     Non modificare vm.swappiness
   --grub-1s           Abbassa a 1 secondo l'attesa del menu GRUB (opt-in)
   --no-grub-1s        Lascia invariato il timeout di GRUB
-  --restore           Ripristina la configurazione dall'ultimo backup ed esce
+  --restore [ID]      Ripristina l'ultimo backup (o quello indicato) ed esce
+  --list-backups      Elenca i backup disponibili ed esce
   --no-restore        Salta la domanda sul ripristino
   --sddm              Installa e attiva SDDM se TDM non supporta Wayland
   --keep-tdm          Non toccare il display manager (TDM resta attivo)
@@ -139,7 +150,15 @@ while [ "$#" -gt 0 ]; do
         --no-swappiness) ENABLE_SWAPPINESS=0; shift ;;
         --grub-1s) ENABLE_GRUB_1S=1; shift ;;
         --no-grub-1s) ENABLE_GRUB_1S=0; shift ;;
-        --restore) RESTORE_REQUESTED=1; shift ;;
+        --restore)
+            RESTORE_REQUESTED=1
+            if [ "$#" -ge 2 ] && [ "${2#-}" = "$2" ]; then
+                RESTORE_ID="$2"
+                shift
+            fi
+            shift ;;
+        --restore=*) RESTORE_REQUESTED=1; RESTORE_ID="${1#*=}"; shift ;;
+        --list-backups) LIST_BACKUPS=1; shift ;;
         --no-restore) RESTORE_REQUESTED=0; NO_RESTORE_PROMPT=1; shift ;;
         --touch) ENABLE_TOUCH=1; shift ;;
         --no-touch) ENABLE_TOUCH=0; shift ;;
@@ -165,6 +184,12 @@ while [ "$#" -gt 0 ]; do
             [ "$#" -ge 2 ] || die "--shell richiede un valore (waybar|noctalia)"
             WANT_SHELL="$2"; shift 2 ;;
         --shell=*) WANT_SHELL="${1#*=}"; shift ;;
+        --terminal)
+            [ "$#" -ge 2 ] || die "--terminal richiede un valore (foot|terminator)"
+            WANT_TERMINAL="$2"; shift 2 ;;
+        --terminal=*) WANT_TERMINAL="${1#*=}"; shift ;;
+        --minimal) MINIMAL=1; shift ;;
+        --plan|--dry-run) PLAN_ONLY=1; shift ;;
         --skip-apt) SKIP_APT=1; shift ;;
         --sddm) WANT_SDDM=1; shift ;;
         --keep-tdm) WANT_SDDM=0; shift ;;
@@ -189,7 +214,16 @@ if [ -n "$WANT_SHELL" ]; then
     esac
 fi
 
-if [ -n "$THEME$ENABLE_ZRAM$ENABLE_SWAPPINESS$ENABLE_GRUB_1S$ENABLE_TOUCH$WANT_LOOKSWITCHER$WANT_XPQ4$WANT_SHELL$WANT_SDDM$XKB_LAYOUT$WANT_BROWSER$WANT_QPDFVIEW$WANT_FREETUBE$SWAPPINESS_VALUE" ]; then
+if [ -n "$WANT_TERMINAL" ]; then
+    WANT_TERMINAL="${WANT_TERMINAL,,}"
+    case "$WANT_TERMINAL" in
+        foot|terminator) ;;
+        *) die "Valore --terminal non valido: $WANT_TERMINAL (foot|terminator)" ;;
+    esac
+fi
+
+if [ -n "$THEME$ENABLE_ZRAM$ENABLE_SWAPPINESS$ENABLE_GRUB_1S$ENABLE_TOUCH$WANT_LOOKSWITCHER$WANT_XPQ4$WANT_SHELL$WANT_TERMINAL$WANT_SDDM$XKB_LAYOUT$WANT_BROWSER$WANT_QPDFVIEW$WANT_FREETUBE$SWAPPINESS_VALUE" ] ||
+    [ "$MINIMAL" -eq 1 ]; then
     PARAM_FLAGS=1
 fi
 
@@ -205,28 +239,82 @@ fi
 # -----------------------------------------------------------------------------
 backup_manifest() { printf '%s\n' "$BACKUP_DIR/manifest.tsv"; }
 
+backup_is_complete() {
+    local dir="$1"
+    [ -f "$dir/.inprogress" ] && return 1
+    [ -f "$dir/.complete" ] && return 0
+    [ -f "$dir/manifest.tsv" ] && return 0
+    # Backup molto vecchi, senza manifest: riconosciuti dalla struttura.
+    [ -d "$dir/config" ] || [ -d "$dir/system" ]
+}
+
 latest_backup() {
     [ -d "$BACKUP_ROOT" ] || return 1
-    find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null |
-        sort | tail -n1
+    local entry name=""
+    while IFS= read -r entry; do
+        if backup_is_complete "$entry"; then
+            name="$(basename "$entry")"
+        fi
+    done < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
+    [ -n "$name" ] && printf '%s\n' "$name"
 }
 
 prune_backups() {
-    local entry name
+    local entry name keep="$BACKUP_KEEP"
+    local -a complete=()
     [ -d "$BACKUP_ROOT" ] || return 0
-    for entry in "$BACKUP_ROOT"/*; do
-        [ -d "$entry" ] || continue
-        name="$(basename "$entry")"
+    while IFS= read -r entry; do
+        backup_is_complete "$entry" && complete+=("$(basename "$entry")")
+    done < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort)
+    local count="${#complete[@]}"
+    local remove_count=$((count - keep))
+    [ "$remove_count" -gt 0 ] || return 0
+    for ((i = 0; i < remove_count; i++)); do
+        name="${complete[$i]}"
+        entry="$BACKUP_ROOT/$name"
         [ "$name" = "$(basename "$BACKUP_DIR")" ] && continue
         rm -rf "$entry" 2>/dev/null || sudo rm -rf "$entry" 2>/dev/null || true
+        info "Backup vecchio rimosso: $name"
     done
 }
 
 backup_ensure() {
     [ -d "$BACKUP_DIR" ] && [ -f "$(backup_manifest)" ] && return 0
     mkdir -p "$BACKUP_DIR"
-    prune_backups
+    touch "$BACKUP_DIR/.inprogress"
     printf '# tipo\tpercorso_backup\tpercorso_originale\n' >"$(backup_manifest)"
+}
+
+backup_finalize() {
+    [ -d "$BACKUP_DIR" ] && [ -f "$(backup_manifest)" ] || return 0
+    if [ "$BACKUP_FAILED" -eq 1 ]; then
+        warn "Backup incompleto: non verrà usato per il ripristino automatico."
+        return 0
+    fi
+    printf '%s\n' "$(date -Iseconds)" >"$BACKUP_DIR/.complete"
+    rm -f "$BACKUP_DIR/.inprogress" 2>/dev/null || true
+    prune_backups
+}
+
+list_backups() {
+    local dir name status size
+    [ -d "$BACKUP_ROOT" ] || {
+        printf 'Nessun backup in %s\n' "$BACKUP_ROOT"
+        return 1
+    }
+    while IFS= read -r dir; do
+        name="$(basename "$dir")"
+        if [ -f "$dir/.complete" ]; then
+            status="completo"
+        elif [ ! -f "$dir/.inprogress" ] &&
+            { [ -f "$dir/manifest.tsv" ] || [ -d "$dir/config" ] || [ -d "$dir/system" ]; }; then
+            status="legacy"
+        else
+            status="incompleto"
+        fi
+        size="$(du -sh "$dir" 2>/dev/null | cut -f1 || true)"
+        printf '%-20s %-11s %s\n' "$name" "$status" "${size:-?}"
+    done < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d | sort)
 }
 
 backup_record() {
@@ -244,6 +332,7 @@ backup_tree() {
         backup_record "$kind" "$rel" "$path"
         info "Backup: $path -> $BACKUP_DIR/$rel"
     else
+        BACKUP_FAILED=1
         warn "Backup non riuscito: $path"
     fi
 }
@@ -259,6 +348,7 @@ backup_file() {
         backup_record file "$rel" "$src"
         info "Backup: $src -> $BACKUP_DIR/$rel"
     else
+        BACKUP_FAILED=1
         rm -f "$BACKUP_DIR/$rel" 2>/dev/null || true
         warn "Backup non riuscito: $src"
     fi
@@ -301,11 +391,33 @@ legacy_backup_target() {
     esac
 }
 
-restore_latest_backup() {
-    local name dir manifest kind rel target restored=0 entry sub
-    name="$(latest_backup || true)"
-    if [ -z "${name:-}" ] || [ ! -d "$BACKUP_ROOT/$name" ]; then
-        warn "Nessun backup disponibile in $BACKUP_ROOT."
+restore_target_allowed() {
+    local target="$1"
+    case "$target" in
+        *..*) return 1 ;;
+        "$CONFIG"/*|"$APPDATA"/*) return 0 ;;
+        /etc/default/grub|/etc/default/keyboard|/etc/default/zramswap|\
+        /etc/sysctl.d/99-labwc-performance.conf|/etc/keyd/default.conf|\
+        /etc/chromium.d/zz-labwc-q4os|\
+        /etc/chromium/policies/managed/labwc-q4os-extensions.json|\
+        /etc/firefox-esr/policies/policies.json)
+            return 0 ;;
+    esac
+    return 1
+}
+
+restore_backup() {
+    local name="${1:-}" dir manifest kind rel target restored=0 entry sub
+    [ -n "$name" ] || name="$(latest_backup || true)"
+    case "$name" in
+        ""|*/*|*..*) warn "Backup non valido: ${name:-nessuno}"; return 1 ;;
+    esac
+    if [ ! -d "$BACKUP_ROOT/$name" ]; then
+        warn "Backup non trovato: $name"
+        return 1
+    fi
+    if ! backup_is_complete "$BACKUP_ROOT/$name"; then
+        warn "Backup incompleto o interrotto: $name (ripristino rifiutato)."
         return 1
     fi
     dir="$BACKUP_ROOT/$name"
@@ -315,6 +427,13 @@ restore_latest_backup() {
         while IFS=$'\t' read -r kind rel target; do
             case "$kind" in dir|file) ;; *) continue ;; esac
             [ -n "${rel:-}" ] && [ -n "${target:-}" ] || continue
+            case "$rel" in
+                ""|/*|*..*) warn "Percorso non valido nel manifest: $rel"; continue ;;
+            esac
+            if ! restore_target_allowed "$target"; then
+                warn "Destinazione non consentita nel manifest: $target"
+                continue
+            fi
             if restore_copy "$kind" "$dir/$rel" "$target"; then
                 restored=$((restored + 1))
             else
@@ -356,9 +475,13 @@ restore_latest_backup() {
         warn "Nessun file ripristinato da $dir."
         return 1
     fi
-    ok "Ripristinate $restored voci dall'ultimo backup."
+    ok "Ripristinate $restored voci dal backup $name."
     info "Esci e rientra nella sessione per applicare la configurazione ripristinata."
     return 0
+}
+
+restore_latest_backup() {
+    restore_backup "${RESTORE_ID:-}"
 }
 
 option_value() {
@@ -374,6 +497,10 @@ load_saved_options() {
 
     value="$(option_value SHELL || true)"
     case "$value" in waybar|noctalia) WANT_SHELL="$value" ;; esac
+    value="$(option_value TERMINAL || true)"
+    case "$value" in foot|terminator) WANT_TERMINAL="$value" ;; esac
+    value="$(option_value MINIMAL || true)"
+    case "$value" in 0|1) MINIMAL="$value" ;; esac
     value="$(option_value TOUCH || true)"
     case "$value" in 0|1) ENABLE_TOUCH="$value" ;; esac
     value="$(option_value LOOKSWITCHER || true)"
@@ -436,13 +563,19 @@ grub_update_cmd() {
     fi
 }
 
+if [ "$LIST_BACKUPS" -eq 1 ]; then
+    list_backups
+    exit 0
+fi
+
 # Ripristino: prima domanda dello script, default No. Solo se esiste un backup
 # e non si e' chiesto --restore/--no-restore o --yes.
 if [ "$RESTORE_REQUESTED" -eq 0 ] && [ "$NO_RESTORE_PROMPT" -eq 0 ] &&
-    [ "$ASSUME_YES" -eq 0 ] && [ "$PARAM_FLAGS" -eq 0 ] && [ -r /dev/tty ] &&
+    [ "$PLAN_ONLY" -eq 0 ] && [ "$ASSUME_YES" -eq 0 ] && [ "$PARAM_FLAGS" -eq 0 ] && [ -r /dev/tty ] &&
     [ -n "$(latest_backup || true)" ]; then
     note "C'è un backup della configurazione precedente in $BACKUP_ROOT."
     note "Ripristinarlo annulla le modifiche dell'ultimo aggiornamento."
+    note "Backup: ./install.sh --list-backups · scelta: --restore ID"
     if ask_yes_no "Ripristinare la configurazione dall'ultimo backup?" no; then
         RESTORE_REQUESTED=1
     fi
@@ -458,7 +591,7 @@ fi
 # salvati (nessuna domanda, solo password sudo). Su prima installazione non
 # esiste il file opzioni e si procede con la configurazione normale.
 if [ "$ASSUME_YES" -eq 0 ] && [ -z "$QUICK_UPDATE" ] && [ "$PARAM_FLAGS" -eq 0 ] &&
-    [ -r "$INSTALL_OPTIONS" ] && [ -r /dev/tty ]; then
+    [ "$PLAN_ONLY" -eq 0 ] && [ -r "$INSTALL_OPTIONS" ] && [ -r /dev/tty ]; then
     quick_gui=""
     if [ "${LABWC_Q4OS_NO_GUI:-0}" != "1" ]; then
         quick_gui="$(gui_quick_prompt 2>/dev/null)" || true
@@ -491,6 +624,20 @@ fi
 case "${quick_grub:-}" in
     0|1) ENABLE_GRUB_1S="$quick_grub" ;;
 esac
+
+# Conserva il terminale già scelto anche quando si riapre il wizard o si usa
+# --yes su un'installazione esistente.
+if [ -z "$WANT_TERMINAL" ]; then
+    if [ -r "$CONFIG/labwc/terminal" ]; then
+        WANT_TERMINAL="$(tr -d '[:space:]' < "$CONFIG/labwc/terminal")"
+    elif [ -r "$INSTALL_OPTIONS" ]; then
+        WANT_TERMINAL="$(option_value TERMINAL || true)"
+    fi
+    case "$WANT_TERMINAL" in
+        foot|terminator) ;;
+        *) WANT_TERMINAL="" ;;
+    esac
+fi
 
 normalize_theme() {
     case "${1,,}" in
@@ -552,6 +699,7 @@ run_install_wizard() {
         fi
     fi
     local shell_default="${WANT_SHELL:-waybar}"
+    local terminal_default="${WANT_TERMINAL:-foot}"
     local look_default="${WANT_LOOKSWITCHER:-0}"
     local grub_available=0
     if [ -r /etc/default/grub ] && [ -n "$(grub_update_cmd)" ]; then
@@ -569,6 +717,7 @@ run_install_wizard() {
         --theme "$theme_default" --themes-dir "$REPO_DIR/configs/themes" \
         --keyboard "${XKB_LAYOUT:-$DETECTED_LAYOUT}" \
         --browser "$browser_default" --shell "$shell_default" \
+        --terminal "$terminal_default" \
         --zram 1 --swappiness 1 --touch "$touch_now" \
         --grub "${ENABLE_GRUB_1S:-0}" --grub-available "$grub_available" \
         --lookswitcher "$look_default" --lookswitcher-available "$trinity_here" \
@@ -585,6 +734,7 @@ apply_wizard_output() {
             BROWSER) case "$value" in chromium|firefox|both|none) WANT_BROWSER="$value" ;; esac ;;
             REMOVE_BROWSER) case "$value" in chromium|firefox) REMOVE_BROWSER="$value" ;; esac ;;
             SHELL) case "$value" in waybar|noctalia) WANT_SHELL="$value" ;; esac ;;
+            TERMINAL) case "$value" in foot|terminator) WANT_TERMINAL="$value" ;; esac ;;
             ZRAM) case "$value" in 0|1) ENABLE_ZRAM="$value" ;; esac ;;
             SWAPPINESS) case "$value" in 0|1) ENABLE_SWAPPINESS="$value" ;; esac ;;
             GRUB) case "$value" in 0|1) ENABLE_GRUB_1S="$value" ;; esac ;;
@@ -743,7 +893,7 @@ printf '%sDesktop Wayland moderno per Q4OS / Debian%s\n' "$C_DIM" "$C_RESET"
 printf '%sreverseloop-dev · https://github.com/reverseloop-dev/labwc-q4os%s\n\n' "$C_DIM" "$C_RESET"
 
 if [ "$ASSUME_YES" -eq 0 ] && [ "$QUICK_UPDATE" != "1" ] && [ "$PARAM_FLAGS" -eq 0 ] &&
-    [ "${LABWC_Q4OS_NO_GUI:-0}" != "1" ] && [ -r /dev/tty ]; then
+    [ "$PLAN_ONLY" -eq 0 ] && [ "${LABWC_Q4OS_NO_GUI:-0}" != "1" ] && [ -r /dev/tty ]; then
     if wizard_out="$(run_install_wizard)"; then
         wizard_rc=0
     else
@@ -765,6 +915,8 @@ if [ -z "$WANT_FREETUBE" ]; then
     if [ "$SKIP_APT" -eq 1 ]; then
         WANT_FREETUBE=0
     elif [ "$QUICK_UPDATE" = "1" ]; then
+        WANT_FREETUBE=0
+    elif [ "$MINIMAL" -eq 1 ]; then
         WANT_FREETUBE=0
     elif [ "$ASSUME_YES" -eq 1 ]; then
         WANT_FREETUBE=1
@@ -963,6 +1115,38 @@ if [ -z "$WANT_SHELL" ]; then
     fi
 fi
 
+# Terminale: foot leggero (default) oppure Terminator, più funzioni e più peso.
+if [ -z "$WANT_TERMINAL" ]; then
+    terminal_default="foot"
+    if [ -r "$CONFIG/labwc/terminal" ]; then
+        current_terminal="$(tr -d '[:space:]' < "$CONFIG/labwc/terminal")"
+        case "$current_terminal" in
+            foot|terminator) terminal_default="$current_terminal" ;;
+        esac
+    fi
+    if [ "$ASSUME_YES" -eq 1 ]; then
+        WANT_TERMINAL=foot
+    elif [ "$QUICK_UPDATE" = "1" ]; then
+        WANT_TERMINAL="$terminal_default"
+    else
+        info "Terminale: foot è leggero e consigliato sui PC datati."
+        info "  Terminator è un terminale evoluto: split, schede e layout,"
+        info "  ma richiede più risorse di foot."
+        default_choice=1
+        [ "$terminal_default" = "terminator" ] && default_choice=2
+        choice="$(ask_choice "Terminale (1=foot leggero, 2=Terminator evoluto)" "$default_choice" 1 2)"
+        case "$choice" in
+            1) WANT_TERMINAL=foot ;;
+            2) WANT_TERMINAL=terminator ;;
+        esac
+    fi
+fi
+if [ "$SKIP_APT" -eq 1 ] && [ "$WANT_TERMINAL" = "terminator" ] &&
+    ! have terminator; then
+    warn "Terminator non è installato: con --skip-apt userò foot come fallback."
+    WANT_TERMINAL=foot
+fi
+
 if [ "$DM_NAME" = "tdm" ] || [ "$DM_NAME" = "tdm-trinity" ]; then
     if [ -z "$WANT_SDDM" ]; then
         if [ "$ASSUME_YES" -eq 1 ]; then
@@ -1061,6 +1245,8 @@ if [ -z "$WANT_QPDFVIEW" ]; then
     elif [ "$QUICK_UPDATE" = "1" ]; then
         # Le vecchie opzioni salvate non hanno QPDFVIEW: non aggiungere nulla.
         WANT_QPDFVIEW=0
+    elif [ "$MINIMAL" -eq 1 ]; then
+        WANT_QPDFVIEW=0
     elif [ "$ASSUME_YES" -eq 1 ]; then
         WANT_QPDFVIEW=1
     else
@@ -1074,17 +1260,10 @@ if [ -z "$WANT_QPDFVIEW" ]; then
 fi
 
 
-log "Scelte acquisite. Richiesta privilegi sudo (solo per apt e file di sistema)..."
-sudo -v || die "Impossibile ottenere sudo."
-# rinnova il timestamp sudo durante l'installazione
-( while true; do sudo -n true; sleep 50; kill -0 "$$" 2>/dev/null || exit; done ) 2>/dev/null &
-SUDO_KEEPALIVE_PID=$!
-trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true' EXIT
-trap 'err_trap $LINENO' ERR
-
-printf '\n%sRiepilogo:%s tema %s, shell %s, zram %s, swappiness %s, touchscreen %s, browser %s, qpdfview %s, FreeTube %s\n\n' \
+printf '\n%sRiepilogo:%s tema %s, shell %s, terminale %s, zram %s, swappiness %s, touchscreen %s, browser %s, qpdfview %s, FreeTube %s\n\n' \
     "$C_BOLD" "$C_RESET" "$(theme_label "$THEME")" \
     "$([ "$WANT_SHELL" = "noctalia" ] && echo "Noctalia v5" || echo "Waybar + Fuzzel")" \
+    "$WANT_TERMINAL" \
     "$([ "$ENABLE_ZRAM" -eq 1 ] && echo attivo || echo no)" \
     "$([ "$ENABLE_SWAPPINESS" -eq 1 ] && echo "${SWAPPINESS_VALUE:-auto}" || echo invariato)" \
     "$([ "$ENABLE_TOUCH" -eq 1 ] && echo si || echo no)" \
@@ -1114,7 +1293,6 @@ CORE_PKGS=(
     brightnessctl
     foot
     foot-terminfo
-    terminator
     pcmanfm
     btop
     wlrctl
@@ -1185,6 +1363,58 @@ TOUCH_PKGS=(
     wlr-randr
 )
 
+selected_packages() {
+    local pkg
+    local -a packages=("${CORE_PKGS[@]}")
+    if [ "$WANT_SHELL" = "noctalia" ]; then
+        local -a filtered=()
+        for pkg in "${packages[@]}"; do
+            case "$pkg" in
+                waybar|mako-notifier|fuzzel) continue ;;
+            esac
+            filtered+=("$pkg")
+        done
+        packages=("${filtered[@]}")
+    fi
+    if [ "$WANT_TERMINAL" = "terminator" ]; then
+        packages+=(terminator)
+    fi
+    if [ "$ENABLE_TOUCH" -eq 1 ]; then
+        packages+=("${TOUCH_PKGS[@]}")
+    fi
+    if [ "$MINIMAL" -eq 0 ]; then
+        packages+=("${OPTIONAL_PKGS[@]}")
+    fi
+    printf '%s\n' "${packages[@]}"
+}
+
+show_package_plan() {
+    local -a packages=("$@")
+    [ "${#packages[@]}" -gt 0 ] || return 0
+    local installed=0 missing=0 pkg out new_count
+    for pkg in "${packages[@]}"; do
+        if dpkg -s "$pkg" >/dev/null 2>&1; then
+            installed=$((installed + 1))
+        else
+            missing=$((missing + 1))
+        fi
+    done
+    printf '\nPiano pacchetti (%s):\n' \
+        "$([ "$MINIMAL" -eq 1 ] && echo "minimo" || echo "standard")"
+    printf '  richiesti: %d · già installati: %d · da installare: %d\n' \
+        "${#packages[@]}" "$installed" "$missing"
+    out="$(LC_ALL=C apt-get -s install "${packages[@]}" 2>&1 || true)"
+    new_count="$(printf '%s\n' "$out" |
+        sed -n '/^The following NEW packages will be installed:/,/^[0-9].*upgraded/p' |
+        grep -c '^  ' || true)"
+    [ -n "$new_count" ] && [ "$new_count" -gt 0 ] &&
+        printf '  nuovi pacchetti APT (con dipendenze): %s\n' "$new_count"
+    printf '%s\n' "$out" |
+        grep -E '^Need to get|^After this operation|^E:' |
+        sed 's/^/  /' | head -n 4 || true
+    printf '  Nota: Noctalia, browser, TLP e FreeTube hanno flussi separati.\n'
+}
+
 install_packages() {
     local -a available=()
     local pkg
@@ -1212,6 +1442,25 @@ install_packages() {
         done
     fi
 }
+
+if [ "$PLAN_ONLY" -eq 1 ]; then
+    mapfile -t SELECTED_PKGS < <(selected_packages)
+    printf '\nTerminale: %s · Shell: %s · Touchscreen: %s · Profilo: %s\n' \
+        "$WANT_TERMINAL" "$WANT_SHELL" \
+        "$([ "$ENABLE_TOUCH" -eq 1 ] && echo si || echo no)" \
+        "$([ "$MINIMAL" -eq 1 ] && echo minimo || echo standard)"
+    show_package_plan "${SELECTED_PKGS[@]}"
+    printf '\nNessun pacchetto installato: --plan termina qui.\n'
+    exit 0
+fi
+
+log "Scelte acquisite. Richiesta privilegi sudo (solo per apt e file di sistema)..."
+sudo -v || die "Impossibile ottenere sudo."
+# rinnova il timestamp sudo durante l'installazione
+( while true; do sudo -n true; sleep 50; kill -0 "$$" 2>/dev/null || exit; done ) 2>/dev/null &
+SUDO_KEEPALIVE_PID=$!
+trap 'kill "$SUDO_KEEPALIVE_PID" 2>/dev/null || true' EXIT
+trap 'err_trap $LINENO' ERR
 
 # Noctalia v5: shell integrata dal repository APT ufficiale del progetto
 # (terze parti), solo Debian trixie su amd64/arm64.
@@ -1858,24 +2107,10 @@ Q4OS 6.x (Debian 13) include labwc; Q4OS 5.x / Debian 12 no.
 Aggiorna a Q4OS 6 oppure usa una release Debian 13 o successiva."
     fi
 
-    log "Installazione pacchetti base (puo' richiedere qualche minuto)..."
-    if [ "$WANT_SHELL" = "noctalia" ]; then
-        # Una sola shell: con Noctalia non installiamo Waybar/Mako.
-        # swaybg resta come sfondo immediato finché Noctalia non è pronto.
-        # Fuzzel resta per gli strumenti del progetto (menu, temi), non come launcher.
-        shell_core=()
-        for pkg in "${CORE_PKGS[@]}"; do
-            case "$pkg" in
-                waybar|mako-notifier|fuzzel) continue ;;
-            esac
-            shell_core+=("$pkg")
-        done
-        install_packages "${shell_core[@]}"
-    else
-        install_packages "${CORE_PKGS[@]}"
-    fi
-    log "Installazione pacchetti opzionali consigliati..."
-    install_packages "${OPTIONAL_PKGS[@]}"
+    mapfile -t SELECTED_PKGS < <(selected_packages)
+    show_package_plan "${SELECTED_PKGS[@]}"
+    log "Installazione pacchetti (puo' richiedere qualche minuto)..."
+    install_packages "${SELECTED_PKGS[@]}"
     # Risparmio energetico: TLP è system-wide e resta attivo anche in Cage.
     # Non lo installiamo se un altro gestore (PPD/auto-cpufreq) è presente.
     power_conflict=0
@@ -1900,11 +2135,6 @@ Aggiorna a Q4OS 6 oppure usa una release Debian 13 o successiva."
     remove_flatpak || true
     install_audio_keys || true
     install_cage_helper || true
-
-    if [ "$ENABLE_TOUCH" -eq 1 ]; then
-        log "Installazione componenti touchscreen (wvkbd, lisgd, libinput-tools)..."
-        install_packages "${TOUCH_PKGS[@]}"
-    fi
 
     if [ "$ENABLE_ZRAM" -eq 1 ]; then
         if apt-cache show zram-tools >/dev/null 2>&1; then
@@ -2512,6 +2742,7 @@ for helper in \
     labwc-desktop-menu \
     labwc-power-menu \
     labwc-sysinfo \
+    labwc-terminal \
     labwc-battery-indicator \
     labwc-menu-watch \
     labwc-touchscreen \
@@ -2793,7 +3024,7 @@ cat > "$APPDATA/labwc-sysinfo.desktop" <<EOF
 Type=Application
 Name=Informazioni Labwc
 Comment=Versione script, applicazioni, stato sessione e link repository
-Exec=terminator -x $HOME/.local/bin/labwc-sysinfo
+Exec=$HOME/.local/bin/labwc-terminal --run $HOME/.local/bin/labwc-sysinfo
 Icon=help-about
 Terminal=false
 Categories=System;Documentation;
@@ -2815,7 +3046,7 @@ cat > "$APPDATA/labwc-doctor.desktop" <<EOF
 Type=Application
 Name=Diagnostica Labwc
 Comment=Controlla e ripara configurazione, barra, menu e sessione Wayland
-Exec=terminator -x $HOME/.local/bin/labwc-doctor --fix
+Exec=$HOME/.local/bin/labwc-terminal --run $HOME/.local/bin/labwc-doctor --fix
 Icon=applications-system
 Terminal=false
 Categories=System;Settings;
@@ -3181,6 +3412,10 @@ if [ "$ENABLE_SWAPPINESS" -eq 1 ]; then
     fi
 fi
 
+# Il backup diventa "completo" solo ora: la retention non deve cancellare
+# generazioni valide prima che questa sia stata verificata.
+backup_finalize
+
 # Opzioni persistenti: l'aggiornamento in-app le riusa invece dei default.
 keep_tdm=0
 if { [ "$DM_NAME" = "tdm" ] || [ "$DM_NAME" = "tdm-trinity" ]; } && [ "$WANT_SDDM" -eq 0 ]; then
@@ -3189,6 +3424,8 @@ fi
 sudo install -d -m 0755 "$(dirname "$INSTALL_OPTIONS")"
 sudo tee "$INSTALL_OPTIONS" >/dev/null <<EOF
 SHELL=$WANT_SHELL
+TERMINAL=$WANT_TERMINAL
+MINIMAL=$MINIMAL
 TOUCH=$ENABLE_TOUCH
 LOOKSWITCHER=$WANT_LOOKSWITCHER
 XPQ4=$WANT_XPQ4
@@ -3204,6 +3441,18 @@ KEYBOARD=$XKB_LAYOUT
 KEEP_TDM=$keep_tdm
 EOF
 sudo chmod 0644 "$INSTALL_OPTIONS"
+mkdir -p "$CONFIG/labwc"
+printf '%s\n' "$WANT_TERMINAL" >"$CONFIG/labwc/terminal"
+chmod 0644 "$CONFIG/labwc/terminal" 2>/dev/null || true
+if [ ! -f "$CONFIG/labwc/session-options.conf" ]; then
+    cat >"$CONFIG/labwc/session-options.conf" <<'EOF'
+# gestito da labwc-preferences
+CLIPBOARD=1
+BATTERY_INDICATOR=1
+UPDATE_CHECK=1
+EOF
+    chmod 0644 "$CONFIG/labwc/session-options.conf" 2>/dev/null || true
+fi
 
 log "Esecuzione della diagnostica finale..."
 if ! LABWC_Q4OS_SHARE="$SHARE" bash "$REPO_DIR/scripts/labwc-doctor" --quiet; then
@@ -3219,6 +3468,8 @@ log "Verifica finale..."
 [ -f "$CONFIG/fuzzel/fuzzel.ini" ] || die "fuzzel.ini mancante."
 [ -f "$CONFIG/labwc/themerc-override" ] || die "themerc-override mancante."
 [ -f "$CONFIG/labwc/shell" ] || die "marker shell mancante."
+[ -f "$CONFIG/labwc/terminal" ] || die "marker terminale mancante."
+[ -x "$BIN/labwc-terminal" ] || die "labwc-terminal mancante."
 [ -f "$SHARE/wallpapers/$THEME.png" ] || die "sfondo del tema mancante."
 [ -f "$CONFIG/labwc/menu.xml" ] || die "menu.xml mancante."
 [ -f "$SHARE/VERSION" ] || die "VERSION mancante."
@@ -3234,7 +3485,7 @@ for variant in nordic-cobalt muted-crimson sage-emerald; do
     [ -f "/usr/share/labwc-q4os/login-themes/$variant/Main.qml" ] ||
         die "tema login mancante: $variant"
 done
-for helper in labwc-theme-switcher labwc-menu-editor labwc-help labwc-reload labwc-screenshot labwc-zram labwc-bluetooth labwc-cage-app labwc-cage-hud labwc-doctor labwc-app-manager labwc-update-check labwc-update-copy labwc-update-popup labwc-update-run labwc-update-gui labwc-preferences labwc-battery-indicator labwc-menu-watch labwc-desktop labwc-desktop-state labwc-desktop-status labwc-desktop-menu labwc-power-menu labwc-sysinfo labwc-touchscreen labwc-touch-tap labwc-login-theme labwc-fuzzel-apps labwc-minimized labwc-install-wizard labwc-cage labwc-freetube labwc-freetube-cage freetube-close-overlay labwc-cage-help; do
+for helper in labwc-theme-switcher labwc-menu-editor labwc-help labwc-reload labwc-screenshot labwc-zram labwc-bluetooth labwc-cage-app labwc-cage-hud labwc-doctor labwc-app-manager labwc-update-check labwc-update-copy labwc-update-popup labwc-update-run labwc-update-gui labwc-preferences labwc-terminal labwc-battery-indicator labwc-menu-watch labwc-desktop labwc-desktop-state labwc-desktop-status labwc-desktop-menu labwc-power-menu labwc-sysinfo labwc-touchscreen labwc-touch-tap labwc-login-theme labwc-fuzzel-apps labwc-minimized labwc-install-wizard labwc-cage labwc-freetube labwc-freetube-cage freetube-close-overlay labwc-cage-help; do
     [ -x "$BIN/$helper" ] || die "helper non eseguibile: $helper"
 done
 ok "Tutto in ordine."
@@ -3261,6 +3512,7 @@ ${C_GREEN}${C_BOLD}Installazione completata.${C_RESET}
 
   Tema attivo ........ $(theme_label "$THEME")
   Shell .............. $([ "$WANT_SHELL" = "noctalia" ] && echo "Noctalia v5 (barra, launcher, notifiche, sfondo, lock)" || echo "Waybar + Fuzzel")
+  Terminale .......... $([ "$WANT_TERMINAL" = "terminator" ] && echo "Terminator (evoluto, più risorse)" || echo "foot (leggero, default)")
   Trinity ............ $([ "$WANT_LOOKSWITCHER" -eq 1 ] && echo "LookSwitcher installato (solo sessione Trinity)" || echo "invariato")
   Layout tastiera .... $XKB_LAYOUT (login: $XKB_PRIMARY)
   Touchscreen ........ $([ "$ENABLE_TOUCH" -eq 1 ] && echo "wvkbd + lisgd (swipe dal basso per la tastiera)" || echo "no")
@@ -3299,7 +3551,7 @@ ${C_BOLD}Prossimi passi${C_RESET}
 
 ${C_BOLD}Da ricordare${C_RESET}
   Super+D .............. $([ "$WANT_SHELL" = "noctalia" ] && echo "launcher Noctalia" || echo "Fuzzel (launcher)")
-  Super+Invio .......... terminale Terminator
+  Super+Invio .......... terminale scelto (foot o Terminator)
   Tasto destro ......... menu completo + gestione app preferite
   Doppio clic sinistro . aiuto, scorciatoie e informazioni di sistema
   Tasto destro ......... ZRAM — memoria compressa (attiva/disattiva)

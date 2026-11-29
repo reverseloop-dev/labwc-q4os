@@ -108,11 +108,13 @@ def make_css(c: dict[str, str]) -> str:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--quick-prompt", action="store_true")
+    parser.add_argument("--start-page", default="")
     parser.add_argument("--theme", default="nordic-cobalt")
     parser.add_argument("--themes-dir", default="")
     parser.add_argument("--keyboard", default="it")
     parser.add_argument("--browser", default="")
     parser.add_argument("--shell", default="waybar")
+    parser.add_argument("--terminal", default="foot")
     parser.add_argument("--zram", default="1")
     parser.add_argument("--swappiness", default="1")
     parser.add_argument("--grub", default="0")
@@ -333,7 +335,7 @@ def main() -> int:
 
     # --- shell page -------------------------------------------------------
     shell_page, shell_scroll = page_shell(
-        "Barra desktop",
+        "Barra e terminale",
         "Waybar + Fuzzel è la più leggera; Noctalia integra barra, launcher e notifiche.",
     )
     shell_card = card("SHELL")
@@ -353,7 +355,31 @@ def main() -> int:
         hint.get_style_context().add_class("card-hint")
         shell_card.pack_start(hint, False, False, 0)
     shell_page.pack_start(shell_card, False, False, 0)
-    add_page("shell", "Barra desktop", shell_scroll)
+
+    term_card = card("TERMINALE")
+    term_group: Gtk.RadioButton | None = None
+    term_buttons: dict[str, Gtk.RadioButton] = {}
+    for key, label, description in [
+        (
+            "foot",
+            "foot — leggero, consigliato (predefinito)",
+            "Pochi consumi e avvio rapido: consigliato su PC datati.",
+        ),
+        (
+            "terminator",
+            "Terminator — terminale evoluto, più risorse",
+            "Più funzioni, ma richiede più risorse di foot.",
+        ),
+    ]:
+        button = Gtk.RadioButton.new_with_label_from_widget(term_group, label)
+        if term_group is None:
+            term_group = button
+        button.get_style_context().add_class("choice")
+        button.set_tooltip_text(description)
+        term_buttons[key] = button
+        term_card.pack_start(button, False, False, 0)
+    shell_page.pack_start(term_card, False, False, 0)
+    add_page("shell", "Barra e terminale", shell_scroll)
 
     # --- performance page -------------------------------------------------
     perf_page, perf_scroll = page_shell(
@@ -514,6 +540,9 @@ def main() -> int:
     def selected_shell() -> str:
         return "noctalia" if shell_buttons["noctalia"].get_active() else "waybar"
 
+    def selected_terminal() -> str:
+        return "terminator" if term_buttons["terminator"].get_active() else "foot"
+
     def selected_theme() -> str:
         for key, button in theme_buttons.items():
             if button.get_active():
@@ -534,6 +563,7 @@ def main() -> int:
         lines = [
             f"Browser: {browser_text}",
             f"Shell: {'Noctalia v5' if selected_shell() == 'noctalia' else 'Waybar + Fuzzel'}",
+            f"Terminale: {'Terminator' if selected_terminal() == 'terminator' else 'foot'}",
             f"zram: {yes if zram_check.get_active() else no}",
             f"Swappiness: {yes if swappiness_check.get_active() else no}",
             f"{tr('GRUB 1 secondo:')} {yes if grub_check is not None and grub_check.get_active() else no}",
@@ -555,6 +585,7 @@ def main() -> int:
 
     # --- initial state ----------------------------------------------------
     shell_buttons["noctalia" if args.shell == "noctalia" else "waybar"].set_active(True)
+    term_buttons["terminator" if args.terminal == "terminator" else "foot"].set_active(True)
     theme_buttons[args.theme if args.theme in theme_buttons else "nordic-cobalt"].set_active(True)
     keyboard_combo.set_active(max(0, keyboard_values.index(args.keyboard)) if args.keyboard in keyboard_values else 0)
 
@@ -583,6 +614,7 @@ def main() -> int:
             f"BROWSER={browser}",
             f"REMOVE_BROWSER={remove}",
             f"SHELL={selected_shell()}",
+            f"TERMINAL={selected_terminal()}",
             f"ZRAM={1 if zram_check.get_active() else 0}",
             f"SWAPPINESS={1 if swappiness_check.get_active() else 0}",
             f"GRUB={1 if grub_check is not None and grub_check.get_active() else 0}",
@@ -604,9 +636,15 @@ def main() -> int:
     cancel.connect("clicked", lambda _b: window.destroy())
     window.connect("destroy", Gtk.main_quit)
 
-    show(0)
+    start_index = 0
+    if args.start_page:
+        for index, (name, _label, _widget) in enumerate(pages):
+            if name == args.start_page:
+                start_index = index
+                break
     window.show_all()
     translate_widget_tree(window)
+    show(start_index)
     window.set_default(forward)
     Gtk.main()
     return 0 if finished["value"] else 1

@@ -31,6 +31,7 @@ BIN = HOME / ".local/bin"
 ENV_FILE = CONFIG / "labwc/environment"
 LOGIN_CONF = CONFIG / "labwc/login.conf"
 BATTERY_CONF = CONFIG / "labwc/battery-indicator.conf"
+SESSION_CONF = CONFIG / "labwc/session-options.conf"
 BAR_POSITION_CONF = CONFIG / "labwc/bar-position"
 BATTERY_POSITIONS = ("left", "center", "right")
 BAR_POSITIONS = ("top", "bottom")
@@ -129,6 +130,105 @@ def write_battery_settings(
         encoding="utf-8",
     )
     os.replace(tmp, BATTERY_CONF)
+
+
+def session_settings() -> dict[str, bool]:
+    values = {"CLIPBOARD": True, "BATTERY_INDICATOR": True, "UPDATE_CHECK": True}
+    try:
+        for raw in SESSION_CONF.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key, value = key.strip(), value.strip()
+            if key in values:
+                values[key] = value not in ("0", "no", "false")
+    except OSError:
+        pass
+    return values
+
+
+def write_session_settings(values: dict[str, bool]) -> None:
+    SESSION_CONF.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SESSION_CONF.with_name(SESSION_CONF.name + ".tmp")
+    defaults = {"CLIPBOARD": True, "BATTERY_INDICATOR": True, "UPDATE_CHECK": True}
+    lines = ["# gestito da labwc-preferences"]
+    for key, default in defaults.items():
+        enabled = values.get(key, default)
+        lines.append(f"{key}={1 if enabled else 0}")
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.replace(tmp, SESSION_CONF)
+
+
+def update_check_enabled() -> bool:
+    command = BIN / "labwc-update-check"
+    if not command.is_file():
+        return False
+    try:
+        result = subprocess.run(
+            [str(command), "--is-enabled"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
+
+
+def process_running(pattern: str) -> bool:
+    try:
+        return subprocess.run(
+            ["pgrep", "-f", pattern],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        ).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def start_clipboard() -> bool:
+    if not shutil.which("cliphist") or not shutil.which("wl-paste"):
+        return False
+    patterns = (
+        ("wl-paste --type text --watch cliphist store", ["wl-paste", "--type", "text", "--watch", "cliphist", "store"]),
+        ("wl-paste --type image --watch cliphist store", ["wl-paste", "--type", "image", "--watch", "cliphist", "store"]),
+    )
+    for pattern, command in patterns:
+        if not process_running(pattern):
+            subprocess.Popen(command, start_new_session=True)
+    return True
+
+
+def stop_clipboard() -> None:
+    for pattern in (
+        "wl-paste --type text --watch cliphist store",
+        "wl-paste --type image --watch cliphist store",
+    ):
+        subprocess.run(
+            ["pkill", "-f", pattern],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+
+
+def start_battery_indicator() -> None:
+    command = BIN / "labwc-battery-indicator"
+    if command.is_file() and not process_running("labwc-battery-indicator"):
+        subprocess.Popen([str(command)], start_new_session=True)
+
+
+def stop_battery_indicator() -> None:
+    subprocess.run(
+        ["pkill", "-f", "labwc-battery-indicator"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
 
 
 def bar_position() -> str:
@@ -238,6 +338,7 @@ class Preferences:
         self.GLib = GLib
         self.Gtk = Gtk
         self._login_busy = False
+        self._switch_guard = False
         c = colors()
 
         provider = Gtk.CssProvider()
@@ -308,6 +409,51 @@ class Preferences:
         login_row.pack_end(self.login_switch, False, False, 0)
         theme_box.pack_start(login_row, False, False, 0)
         outer.pack_start(theme_box, False, False, 0)
+
+        # Componenti opzionali della sessione
+        session_values = session_settings()
+        session_values["UPDATE_CHECK"] = update_check_enabled()
+        session_box = self.card(
+            "AVVIO SESSIONE",
+            "Attiva solo i componenti che ti servono: meno processi, più RAM libera.",
+        )
+        self.clipboard_switch = Gtk.Switch()
+        self.clipboard_switch.set_active(session_values.get("CLIPBOARD", True))
+        self.clipboard_switch.connect("notify::active", self.on_clipboard_switch)
+        self.battery_session_switch = Gtk.Switch()
+        self.battery_session_switch.set_active(
+            session_values.get("BATTERY_INDICATOR", True)
+        )
+        self.battery_session_switch.connect(
+            "notify::active", self.on_battery_session_switch
+        )
+        self.update_switch = Gtk.Switch()
+        self.update_switch.set_active(session_values.get("UPDATE_CHECK", True))
+        self.update_switch.connect("notify::active", self.on_update_switch)
+        for label, hint, switch in (
+            (
+                "Cronologia appunti",
+                "cliphist + wl-paste: testo e immagini copiati restano disponibili.",
+                self.clipboard_switch,
+            ),
+            (
+                "Indicatore batteria",
+                "Avvia l'indicatore in basso; su PC senza batteria non parte.",
+                self.battery_session_switch,
+            ),
+            (
+                "Controllo aggiornamenti all'avvio",
+                "Verifica la nuova versione di labwc-q4os nella sessione.",
+                self.update_switch,
+            ),
+        ):
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            text = Gtk.Label(label=label, xalign=0)
+            text.set_tooltip_text(hint)
+            row.pack_start(text, True, True, 0)
+            row.pack_end(switch, False, False, 0)
+            session_box.pack_start(row, False, False, 0)
+        outer.pack_start(session_box, False, False, 0)
 
         # Tastiera
         kb_box = self.card("TASTIERA E LOGIN", "Il layout di login viene applicato con localectl.")
@@ -649,6 +795,105 @@ class Preferences:
             self.status.set_text(f"Desktop {number} selezionato.")
         else:
             self.status.set_text(tr("labwc-desktop non trovato."))
+
+    def on_clipboard_switch(self, switch, _param) -> None:
+        if self._switch_guard:
+            return
+        enabled = switch.get_active()
+        values = session_settings()
+        values["CLIPBOARD"] = enabled
+        try:
+            write_session_settings(values)
+        except OSError as exc:
+            self.status.set_text(f"{tr('Errore cronologia appunti:')} {exc}")
+            return
+        if enabled:
+            if start_clipboard():
+                self.status.set_text(tr("Cronologia appunti attivata."))
+            else:
+                self._switch_guard = True
+                switch.set_active(False)
+                self._switch_guard = False
+                self.status.set_text(
+                    tr("cliphist o wl-paste non installati: cronologia non disponibile.")
+                )
+        else:
+            stop_clipboard()
+            self.status.set_text(tr("Cronologia appunti disattivata."))
+
+    def on_battery_session_switch(self, switch, _param) -> None:
+        enabled = switch.get_active()
+        values = session_settings()
+        values["BATTERY_INDICATOR"] = enabled
+        try:
+            write_session_settings(values)
+        except OSError as exc:
+            self.status.set_text(f"{tr('Errore indicatore batteria:')} {exc}")
+            return
+        if enabled:
+            start_battery_indicator()
+            self.status.set_text(tr("Indicatore batteria avviato."))
+        else:
+            stop_battery_indicator()
+            self.status.set_text(tr("Indicatore batteria fermato."))
+
+    def on_update_switch(self, switch, _param) -> None:
+        if self._switch_guard:
+            return
+        enabled = switch.get_active()
+        self.status.set_text(tr("Aggiornamento impostazione..."))
+        command = BIN / "labwc-update-check"
+        if not command.is_file():
+            self._switch_guard = True
+            switch.set_active(not enabled)
+            self._switch_guard = False
+            self.status.set_text(tr("labwc-update-check non trovato."))
+            return
+
+        def worker() -> None:
+            from gi.repository import GLib
+
+            try:
+                result = subprocess.run(
+                    [str(command), "--enable" if enabled else "--disable"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    timeout=180,
+                    check=False,
+                )
+                success = result.returncode == 0
+                message = (result.stdout or "").strip().splitlines()
+                detail = message[-1] if message else ""
+            except (OSError, subprocess.SubprocessError) as exc:
+                success, detail = False, str(exc)
+
+            def update_ui() -> bool:
+                if success:
+                    values = session_settings()
+                    values["UPDATE_CHECK"] = enabled
+                    try:
+                        write_session_settings(values)
+                    except OSError as exc:
+                        self.status.set_text(f"{tr('Errore aggiornamenti:')} {exc}")
+                        return False
+                    self.status.set_text(
+                        tr("Controllo aggiornamenti attivato.")
+                        if enabled
+                        else tr("Controllo aggiornamenti disattivato.")
+                    )
+                else:
+                    self._switch_guard = True
+                    switch.set_active(not enabled)
+                    self._switch_guard = False
+                    self.status.set_text(
+                        f"{tr('Operazione annullata o non riuscita.')} {detail}".strip()
+                    )
+                return False
+
+            GLib.idle_add(update_ui)
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def on_battery_pos(self, _widget=None) -> None:
         self.save_battery()

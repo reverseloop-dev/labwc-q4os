@@ -331,6 +331,23 @@ if bash install.sh --help | grep -q -- '--shell'; then
 else
     bad "install.sh --help senza --shell"
 fi
+if bash install.sh --help | grep -q -- '--terminal' &&
+    bash install.sh --help | grep -q -- '--plan' &&
+    bash install.sh --help | grep -q -- '--list-backups'; then
+    pass "install.sh --help include --terminal/--plan/--list-backups"
+else
+    bad "install.sh --help senza i nuovi flag"
+fi
+if bash scripts/labwc-terminal --version | grep -q '^labwc-terminal'; then
+    pass "labwc-terminal --version"
+else
+    bad "labwc-terminal --version"
+fi
+if python3 scripts/labwc-menu-watch --help 2>&1 | grep -q 'default 15'; then
+    pass "labwc-menu-watch: intervallo predefinito 15 s"
+else
+    bad "labwc-menu-watch: intervallo predefinito non aggiornato"
+fi
 SHELL_ERR="$(mktemp)"
 if bash install.sh --shell valore-non-valido </dev/null >/dev/null 2>"$SHELL_ERR"; then
     bad "install.sh --shell accetta valori non validi"
@@ -340,6 +357,15 @@ else
     bad "install.sh --shell: errore inatteso (non e' la validazione)"
 fi
 rm -f "$SHELL_ERR"
+TERM_ERR="$(mktemp)"
+if bash install.sh --terminal valore-non-valido </dev/null >/dev/null 2>"$TERM_ERR"; then
+    bad "install.sh --terminal accetta valori non validi"
+elif grep -q 'non valido' "$TERM_ERR"; then
+    pass "install.sh --terminal rifiuta valori non validi"
+else
+    bad "install.sh --terminal: errore inatteso"
+fi
+rm -f "$TERM_ERR"
 if bash install.sh --help 2>/dev/null | grep -q -- '--lookswitcher' &&
     bash install.sh --help 2>/dev/null | grep -q -- '--no-lookswitcher'; then
     pass "install.sh --help include --lookswitcher/--no-lookswitcher (Trinity)"
@@ -568,7 +594,7 @@ for f in install.sh bootstrap.sh scripts/labwc-theme-apply scripts/labwc-theme-s
          scripts/labwc-login-theme scripts/labwc-login-theme-apply scripts/labwc-session-launch \
          scripts/labwc-fuzzel-apps scripts/labwc-minimized scripts/labwc-cage scripts/labwc-freetube scripts/labwc-freetube-cage scripts/freetube-close-overlay scripts/labwc-cage-help scripts/labwc-return \
          scripts/labwc-desktop scripts/labwc-desktop-state scripts/labwc-desktop-status scripts/labwc-desktop-menu \
-         scripts/labwc-power-menu scripts/labwc-sysinfo \
+         scripts/labwc-power-menu scripts/labwc-sysinfo scripts/labwc-terminal \
          scripts/labwc-battery-indicator \
          scripts/labwc-menu-watch \
          scripts/labwc-touchscreen \
@@ -693,7 +719,7 @@ if command -v shellcheck >/dev/null 2>&1; then
         scripts/labwc-login-theme-apply scripts/labwc-session-launch \
         scripts/labwc-desktop scripts/labwc-desktop-state \
         scripts/labwc-desktop-status scripts/labwc-desktop-menu \
-        scripts/labwc-power-menu scripts/labwc-sysinfo \
+        scripts/labwc-power-menu scripts/labwc-sysinfo scripts/labwc-terminal \
         scripts/labwc-touchscreen \
         scripts/labwc-session-start scripts/validate.sh; then
         pass "shellcheck"

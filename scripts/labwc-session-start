@@ -9,12 +9,36 @@ SHARE="${LABWC_Q4OS_SHARE:-${XDG_DATA_HOME:-$HOME/.local/share}/labwc-q4os}"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/labwc-q4os"
 LOG="$STATE/session.log"
+SESSION_OPTIONS="$CONFIG/labwc/session-options.conf"
+SESSION_READY="$STATE/session-ready"
+START_MS="$(date +%s%3N)"
 
 mkdir -p "$STATE" "$HOME/.local/bin"
+rm -f "$SESSION_READY" 2>/dev/null || true
 exec >>"$LOG" 2>&1
 printf '\n===== labwc-q4os: avvio sessione %s =====\n' "$(date '+%Y-%m-%d %H:%M:%S')"
 
 export PATH="$HOME/.local/bin:$PATH"
+
+session_option() {
+    local key="$1" default="$2" value=""
+    if [ -r "$SESSION_OPTIONS" ]; then
+        value="$(sed -n "s/^${key}=//p" "$SESSION_OPTIONS" | head -n1 |
+            tr -d '[:space:]')"
+    fi
+    case "$value" in
+        0|1) printf '%s' "$value" ;;
+        *) printf '%s' "$default" ;;
+    esac
+}
+
+mark() {
+    printf 'tempo: %-12s +%sms\n' "$1" "$(( $(date +%s%3N) - START_MS ))"
+}
+
+CLIPBOARD_OPT="$(session_option CLIPBOARD 1)"
+BATTERY_OPT="$(session_option BATTERY_INDICATOR 1)"
+UPDATE_CHECK_OPT="$(session_option UPDATE_CHECK 1)"
 
 # Rende disponibili le variabili Wayland a DBus/portali
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
@@ -222,12 +246,29 @@ fi
 if [ "$use_noctalia" -eq 0 ] && command -v mako >/dev/null 2>&1; then
     start_once mako mako -c "$CONFIG/mako/config"
 fi
+mark shell
 
 # Indicatore batteria in basso (layer shell, indipendente dalla shell).
-if [ -x "$HOME/.local/bin/labwc-battery-indicator" ]; then
+battery_present=0
+for battery in /sys/class/power_supply/BAT*; do
+    [ -e "$battery" ] && battery_present=1
+done
+battery_visible=1
+if [ -r "$CONFIG/labwc/battery-indicator.conf" ] &&
+    grep -q '^show_indicator=0' "$CONFIG/labwc/battery-indicator.conf" 2>/dev/null; then
+    battery_visible=0
+fi
+if [ "$BATTERY_OPT" -eq 1 ] && [ "$battery_present" -eq 1 ] && [ "$battery_visible" -eq 1 ] &&
+    [ -x "$HOME/.local/bin/labwc-battery-indicator" ]; then
     setsid -f "$HOME/.local/bin/labwc-battery-indicator" >>"$LOG" 2>&1 ||
         printf 'avvio indicatore batteria non riuscito\n'
     printf 'avviato: labwc-battery-indicator\n'
+elif [ "$BATTERY_OPT" -eq 0 ]; then
+    printf 'indicatore batteria: disattivato nelle preferenze\n'
+elif [ "$battery_present" -eq 0 ]; then
+    printf 'indicatore batteria: nessuna batteria rilevata\n'
+else
+    printf 'indicatore batteria: nascosto nelle preferenze\n'
 fi
 
 # Menu aggiornato da solo quando installi/rimuovi applicazioni.
@@ -240,6 +281,7 @@ fi
 # Agenti di sistema
 command -v nm-applet >/dev/null 2>&1 && start_once nm-applet nm-applet --indicator
 command -v lxpolkit >/dev/null 2>&1 && start_once lxpolkit lxpolkit
+mark agenti
 
 # Portachiavi (se presente)
 if command -v gnome-keyring-daemon >/dev/null 2>&1; then
@@ -248,15 +290,20 @@ if command -v gnome-keyring-daemon >/dev/null 2>&1; then
     fi
 fi
 
-# Cronologia appunti (testo + immagini)
-if command -v cliphist >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1; then
+# Cronologia appunti (testo + immagini), opzionale dalle Preferenze.
+if [ "$CLIPBOARD_OPT" -eq 1 ] &&
+    command -v cliphist >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1; then
     if ! pgrep -f "wl-paste --type text --watch cliphist store" >/dev/null 2>&1; then
         setsid -f wl-paste --type text --watch cliphist store || true
     fi
     if ! pgrep -f "wl-paste --type image --watch cliphist store" >/dev/null 2>&1; then
         setsid -f wl-paste --type image --watch cliphist store || true
     fi
+    printf 'avviato: cronologia appunti\n'
+elif [ "$CLIPBOARD_OPT" -eq 0 ]; then
+    printf 'cronologia appunti: disattivata nelle preferenze\n'
 fi
+mark clipboard
 
 # Touchscreen: tastiera su schermo e gesti (attivati dall'installer)
 if [ ! -f "$CONFIG/labwc/touchscreen.enabled" ] &&
@@ -309,13 +356,14 @@ if [ -f "$CONFIG/labwc/touchscreen.enabled" ]; then
         printf 'touch: lisgd non installato\n'
     fi
 fi
+mark touch
 
 # Stato iniziale desktop 1-4
 printf '1\n' > "$STATE/desktop"
 
-# Controllo aggiornamenti dello script (se abilitato)
+# Controllo aggiornamenti dello script (opzionale e gia' filtrabile dal flag)
 UPDATE_CHECK="$HOME/.local/bin/labwc-update-check"
-if [ -x "$UPDATE_CHECK" ]; then
+if [ "$UPDATE_CHECK_OPT" -eq 1 ] && [ -x "$UPDATE_CHECK" ]; then
     if "$UPDATE_CHECK" --is-enabled >/dev/null 2>&1; then
         if pgrep -f 'labwc-update-check --startup' >/dev/null 2>&1; then
             printf 'gia attivo: labwc-update-check\n'
@@ -324,12 +372,18 @@ if [ -x "$UPDATE_CHECK" ]; then
             printf 'avviato: labwc-update-check\n'
         fi
     fi
+elif [ "$UPDATE_CHECK_OPT" -eq 0 ]; then
+    printf 'controllo aggiornamenti: disattivato nelle preferenze\n'
 fi
+mark update
 
 # Cartelle XDG alla prima sessione
 if command -v xdg-user-dirs-update >/dev/null 2>&1 && [ ! -f "$CONFIG/user-dirs.dirs" ]; then
     xdg-user-dirs-update || true
 fi
 
+printf '%s\n' "$(date +%s)" >"$SESSION_READY"
+chmod 0644 "$SESSION_READY" 2>/dev/null || true
+mark ready
 printf '===== sessione pronta =====\n'
 exit 0

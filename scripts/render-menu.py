@@ -507,7 +507,10 @@ def load_apps(placements: dict[str, str] | None = None) -> list[App]:
                 system_names.add(menu_sort_key(name))
 
             if is_true(data.get("Terminal", "")):
-                command = f"terminator -x sh -c {shlex.quote(exec_line)}"
+                command = (
+                    f"{helper('labwc-terminal')} --run sh -c "
+                    f"{shlex.quote(exec_line)}"
+                )
             else:
                 command = exec_line
 
@@ -546,7 +549,7 @@ def load_apps(placements: dict[str, str] | None = None) -> list[App]:
             # nell'altro (es. "Firefox" / "Firefox ESR" che lanciano lo stesso
             # binario). Voci con nomi diversi restano separate. La firma usa
             # l'Exec originale: per le app Terminal=true il comando nel menu e'
-            # avvolto in terminator e non identifica il programma.
+            # avvolto in labwc-terminal e non identifica il programma.
             fingerprint = command_fingerprint(exec_line) or exec_line
             sort_name = menu_sort_key(name)
             previous_names = seen_fingerprints.setdefault(fingerprint, [])
@@ -668,7 +671,7 @@ def settings_body(apps: list["App"]) -> str:
 
 # Voci fisse del menu radice: se un'app del sistema lancia lo stesso programma
 # non va ripetuta in una categoria.
-PINNED_ROOT_COMMANDS = ("terminator", "pcmanfm", "fuzzel")
+PINNED_ROOT_COMMANDS = ("terminator", "labwc-terminal", "pcmanfm", "fuzzel")
 
 
 def q4os_software_centre() -> "App | None":
@@ -745,7 +748,7 @@ def build_menu(apps: list[App], favorites: list[tuple[str, str, str]]) -> str:
     # Menu radice
     parts.append('  <menu id="root-menu" label="Labwc">\n')
     parts.append('    <separator label="reverseloop-dev" />\n')
-    parts.append(item("Terminale", "terminator"))
+    parts.append(item("Terminale", helper("labwc-terminal")))
     parts.append(item("File manager", "pcmanfm"))
     parts.append(
         f'    <menu id="minimized-menu" label="RIDOTTO AD ICONA" '
@@ -813,8 +816,8 @@ def build_menu(apps: list[App], favorites: list[tuple[str, str, str]]) -> str:
     ]
 
     system_entries: list[tuple[str, str]] = [
-        ("Informazioni di sistema", item("Informazioni di sistema", f"terminator -x {helper('labwc-sysinfo')}")),
-        ("Diagnostica e ripara desktop", item("Diagnostica e ripara desktop", f"terminator -x {helper('labwc-doctor')} --fix")),
+        ("Informazioni di sistema", item("Informazioni di sistema", f"{helper('labwc-terminal')} --run {helper('labwc-sysinfo')}")),
+        ("Diagnostica e ripara desktop", item("Diagnostica e ripara desktop", f"{helper('labwc-terminal')} --run {helper('labwc-doctor')} --fix")),
         ("Controlli aggiornamenti script labwc-q4os", item("Controlli aggiornamenti script labwc-q4os", helper("labwc-update-gui"))),
         ("ZRAM — memoria compressa", item("ZRAM — memoria compressa", helper("labwc-zram"))),
         ("Bluetooth: accendi o spegni", item("Bluetooth: accendi o spegni", helper("labwc-bluetooth"))),
@@ -835,7 +838,7 @@ def build_menu(apps: list[App], favorites: list[tuple[str, str, str]]) -> str:
     # TOOL corto: le voci frequenti in chiaro, il resto in sottomenu tematici
     # (labwc non ha lo scroll nei menu).
     tool_entries: list[tuple[str, str]] = [
-        ("AVVIA CAGE", item("AVVIA CAGE", f"{helper('labwc-cage')} --ask -- terminator --fullscreen -e {helper('labwc-cage-help')}")),
+        ("AVVIA CAGE", item("AVVIA CAGE", f"{helper('labwc-cage')} --ask -- {helper('labwc-terminal')} --fullscreen --run {helper('labwc-cage-help')}")),
         ("Preferenze della scrivania Labwc", item("Preferenze della scrivania Labwc", helper("labwc-preferences"))),
         ("Aiuto, scorciatoie e sistema", item("Aiuto, scorciatoie e sistema", helper("labwc-help"))),
         ("App e menu", submenu("apps-tools-menu", "App e menu", sorted_body(app_menu_entries))),

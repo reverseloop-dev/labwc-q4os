@@ -26,6 +26,9 @@ fi
 # La firma finale e' stampata dall'installer: non aggiungerne una seconda.
 BODY="$COMMAND; printf '[labwc-q4os] aggiornamento terminato. Premi Invio per chiudere...'; read -r _"
 
+if [ -x "$HOME/.local/bin/labwc-terminal" ]; then
+    exec "$HOME/.local/bin/labwc-terminal" --run bash -c "$BODY"
+fi
 if command -v terminator >/dev/null 2>&1; then
     exec terminator -x bash -c "$BODY"
 fi

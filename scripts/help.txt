@@ -13,7 +13,7 @@ Questa guida e' sempre disponibile con:
 ---------------
 Super = tasto Windows / Logo / Command.
 
-  Super + Invio ......... Terminale (terminator)
+  Super + Invio ......... Terminale (foot o Terminator, scelta in installazione)
   Super + D ............. Launcher: Noctalia (se attivo) o Fuzzel
   Super + Spazio ........ Launcher Fuzzel (alternativo)
   Alt + F2 .............. Launcher Fuzzel (alternativo)
@@ -142,7 +142,7 @@ Le preferite sono salvate in:
 
 NON modificare menu.xml a mano: viene rigenerato automaticamente.
 Se vuoi comunque ispezionarlo:
-  terminator -x less -R ~/.config/labwc/menu.xml
+  labwc-terminal --run less -R ~/.config/labwc/menu.xml
 
 "Ricarica menu e desktop" (Super + Shift + R) rilegge il menu,
 riapplica le decorazioni e riavvia Waybar.
@@ -213,22 +213,22 @@ Sessione:
   ~/.config/wlogout/style.css ....... stile wlogout (opzionale)
 
 Esempi pratici:
-  terminator -x nano ~/.config/labwc/rc.xml
+  labwc-terminal --run nano ~/.config/labwc/rc.xml
   xmllint --noout ~/.config/labwc/rc.xml   # verifica sintassi XML
   labwc --reconfigure                      # applica rc.xml e themerc-override
 
-  terminator -x nano ~/.config/waybar/style.css
+  labwc-terminal --run nano ~/.config/waybar/style.css
   pkill waybar && waybar -c ~/.config/waybar/config.jsonc \
                            -s ~/.config/waybar/style.css &
   # oppure, piu' comodo: Super + Shift + R
 
-  terminator -x nano ~/.config/fuzzel/fuzzel.ini   # vale dalla prossima apertura
+  labwc-terminal --run nano ~/.config/fuzzel/fuzzel.ini   # vale dalla prossima apertura
 
-  terminator -x nano ~/.config/mako/config
+  labwc-terminal --run nano ~/.config/mako/config
   makoctl reload
 
-  terminator -x nano ~/.config/labwc/autostart     # vale dal prossimo login
-  terminator -x nano ~/.config/labwc/environment   # vale dal prossimo login
+  labwc-terminal --run nano ~/.config/labwc/autostart     # vale dal prossimo login
+  labwc-terminal --run nano ~/.config/labwc/environment   # vale dal prossimo login
 
 Aggiungere una scorciatoia personalizzata in rc.xml:
   <keybind key="W-b">
@@ -468,7 +468,7 @@ Mostra:
   • link al repository;
   • sistema operativo, kernel, architettura, display manager;
   • sessione Wayland, tema attivo, uptime, zram, swappiness;
-  • versioni di labwc, Waybar, Fuzzel, Mako, Terminator, foot e degli altri componenti;
+  • versioni di labwc, Waybar, Fuzzel, Mako, il terminale scelto (foot o Terminator) e gli altri componenti;
   • stato dei processi labwc/Waybar/Mako/swaybg;
   • ultimi errori dal log di sessione.
 

@@ -86,6 +86,8 @@ un ambiente sobrio.**
   separati o l'integrazione di una shell unica.
 - **Mako** per le notifiche, **swaybg** per lo sfondo, **swaylock** per il
   blocco e **labwc-power-menu** per la sessione.
+- **Terminale selezionabile**: **foot** leggero (default) oppure **Terminator**
+  evoluto; `Super + Invio`, menu e app `Terminal=true` rispettano la scelta.
 - Tre temi completi e intercambiabili a caldo, con tre sfondi 2560×1440 e icone
   SVG originali coordinate alla palette.
 - **Grafica coerente**: tutte le app del progetto (Preferenze, ZRAM, Login,
@@ -134,11 +136,11 @@ un ambiente sobrio.**
 - zram e swappiness configurabili durante l'installazione.
 
 **In sintesi:** il wizard GTK raccoglie le scelte principali (browser, shell,
-zram, swappiness, **GRUB a 1 secondo**, touchscreen, LookSwitcher, qpdfview),
-poi la shell completa layout, display manager e tema. Ogni domanda ha un flag
-(`--keyboard`, `--zram`, `--touch`, `--lookswitcher`, `--shell`, `--sddm`,
-`--theme`, `--browser`, `--qpdfview`, `--grub-1s`); `--quick` e `--configure`
-forzano aggiornamento rapido o configurazione.
+terminale, zram, swappiness, **GRUB a 1 secondo**, touchscreen, LookSwitcher,
+qpdfview), poi la shell completa layout, display manager e tema. Ogni domanda
+ha un flag (`--keyboard`, `--zram`, `--touch`, `--lookswitcher`, `--shell`,
+`--terminal`, `--sddm`, `--theme`, `--browser`, `--qpdfview`, `--grub-1s`);
+`--quick` e `--configure` forzano aggiornamento rapido o configurazione.
 
 ---
 
@@ -186,6 +188,7 @@ avviato con le opzioni Wayland e le decorazioni richieste.
 - Temi, barra e login mantengono le scelte selezionate anche dopo aggiornamenti e cambi di shell.
 - Migliorati avvio della barra, cambio shell, scala schermo, indicatore batteria e risparmio energetico.
 - Aggiornamenti verificati tramite API GitHub; screenshot e didascalie dei consumi sono stati aggiornati.
+- Terminale selezionabile, tre switch di sessione, polling ridotto e backup multipli con restore scelto.
 
 Dettagli release per release: **[CHANGELOG.md](CHANGELOG.md)**.
 
@@ -232,6 +235,27 @@ cd labwc-q4os
 ./install.sh
 ```
 
+### Terminale
+
+Il wizard propone **foot**, leggero e predefinito, oppure **Terminator**,
+terminale evoluto con più funzioni ma più esigente in RAM e CPU.
+
+<img src="preview/install-terminal-choice.png" alt="Scelta del terminale nel wizard" width="640">
+
+| foot — default | Terminator — evoluto |
+|---|---|
+| ![Terminale foot](preview/terminal-foot.png) | ![Terminale Terminator](preview/terminal-terminator.png) |
+
+La scelta vale per `Super + Invio`, per il menu e per le app `Terminal=true`;
+si cambia con `--terminal foot|terminator` o rieseguendo l'installer.
+
+### Piano pacchetti
+
+`--plan` (alias `--dry-run`) mostra i pacchetti richiesti e il delta APT senza
+installare nulla. `--minimal` esclude gli opzionali consigliati.
+
+<img src="preview/install-plan.png" alt="Piano pacchetti e delta APT" width="640">
+
 ### Opzioni
 
 <details>
@@ -246,6 +270,9 @@ cd labwc-q4os
 | `--keyboard LAYOUT` | Layout labwc/login: `it`, `us`, `it,us` (default rilevato) |
 | `--touch` / `--no-touch` | Installa o esclude tastiera su schermo e gesti touch |
 | `--shell waybar\|noctalia` | Barra/launcher: Waybar+Fuzzel (default) o Noctalia v5 |
+| `--terminal foot\|terminator` | Terminale: foot leggero (default) o Terminator evoluto |
+| `--minimal` | Solo pacchetti base, senza opzionali consigliati |
+| `--plan` / `--dry-run` | Mostra piano pacchetti e delta APT, senza installare |
 | `--lookswitcher` / `--no-lookswitcher` | Selettore temi LookSwitcher per Trinity (solo Trinity) |
 | `--xpq4` / `--no-xpq4` | Scarica XPq4 sul Desktop (cartella INSTALLER XPQ4, per Trinity) |
 | `--browser chromium\|firefox\|both\|none` | Sceglie uno o entrambi i browser e le estensioni |
@@ -258,7 +285,8 @@ cd labwc-q4os
 | `--configure` | Chiede comunque tutti i parametri prima di aggiornare |
 | `--swappiness N` | Imposta `vm.swappiness` a `N` (0–200) |
 | `--no-swappiness` | Non modificare `vm.swappiness` |
-| `--restore` | Ripristina l'ultimo backup e termina senza installare |
+| `--restore [ID]` | Ripristina l'ultimo backup o quello indicato, senza installare |
+| `--list-backups` | Elenca i backup disponibili (ultimi tre) |
 | `--no-restore` | Salta la domanda sul ripristino |
 | `--sddm` | Installa e attiva SDDM se TDM non supporta Wayland |
 | `--keep-tdm` | Non toccare il display manager |
@@ -339,8 +367,18 @@ Al primo login partono automaticamente:
   Mako per le notifiche;
 - con **Noctalia v5**: la shell Noctalia, che gestisce barra, launcher,
   notifiche, centro di controllo e sfondo (Waybar/Mako/swaybg non partono);
-- in entrambi i casi: `nm-applet`, `lxpolkit` e la cronologia appunti con
-  `cliphist` (se installato).
+- in entrambi i casi: `nm-applet`, `lxpolkit` e, se attiva, la cronologia
+  appunti con `cliphist`.
+
+### Avvio più leggero
+
+- **Preferenze → Avvio sessione**: tre switch per cronologia appunti,
+  indicatore batteria e controllo aggiornamenti.
+- Indicatore batteria avviato solo se la batteria esiste e non è nascosto.
+- `labwc-menu-watch` controlla ogni **15 s**; desktop, CPU e RAM si aggiornano
+  ogni **5/5/10 s**.
+- Il wrapper di sessione usa il marker `session-ready` invece di un'attesa
+  fissa: la shell compare prima e il watchdog non duplica l'avvio.
 
 ### Tasti rapidi
 
@@ -348,7 +386,7 @@ Al primo login partono automaticamente:
 
 | Combinazione | Azione |
 |---|---|
-| `Super + Invio` | Terminale Terminator |
+| `Super + Invio` | Terminale scelto: foot o Terminator |
 | `Super + D` | Launcher: Noctalia (se scelto) o Fuzzel |
 | `Super + Spazio` / `Alt + F2` | Launcher Fuzzel |
 | `Super + E` | File manager (pcmanfm) |
@@ -765,6 +803,8 @@ pannello per:
 - scegliere la **posizione dell'indicatore batteria** (sinistra, centro,
   destra), se mostrare la percentuale e se mostrare l'icona;
 - scegliere se la barra di **Waybar o Noctalia** sta in **alto o in basso**;
+- attivare o disattivare **cronologia appunti**, **indicatore batteria** e
+  **controllo aggiornamenti all'avvio**;
 - aprire ZRAM, aggiornamenti, App nel menu e aiuto.
 
 La Waybar mostra inoltre l'indicatore **`[1] 2 3 4`**: click sull'indicatore per
@@ -982,7 +1022,7 @@ Alt+lettera apre i menu (Firefox) vale **Ctrl+Shift+.** (Ctrl+>).
 **Addon batteria (Firefox e Chromium).** L'installer aggiunge anche un addon
 (`addons/battery-hud`) che disegna lo stesso HUD **dentro ogni pagina**,
 indipendente dal DevTools: mostra percentuale, stato di carica e **durata
-stimata**
+stimata** (`≈ 3h 20m`, oppure `≈ 1h 10m al pieno` in carica).
 
 **Mouse in Cage.** Cage su DRM (accesso diretto alla scheda video) legge
 direttamente mouse e tastiera: serve il backend `libinput` accanto a `drm` (`WLR_BACKENDS=drm,libinput`) e l’utente nel
@@ -1261,8 +1301,9 @@ sudo dpkg-reconfigure keyboard-configuration
 
 ## Controllo aggiornamenti
 
-All'avvio di labwc, **se il controllo è abilitato**, `labwc-update-check`
-attende la connessione internet e confronta:
+Il controllo si attiva o disattiva da **Preferenze → Avvio sessione**.
+All'avvio di labwc, **se è abilitato**, `labwc-update-check` attende la
+connessione internet e confronta:
 
 - la versione installata in `~/.local/share/labwc-q4os/version-info`;
 - la versione online `VERSION` del repository GitHub.
@@ -1352,12 +1393,11 @@ Lo stato è salvato in:
 
 ## Backup e ripristino
 
-Ogni aggiornamento mette da parte **un solo backup**: la fotografia della
-configurazione com'era *prima* di essere toccata. Il backup nuovo sostituisce
-quello vecchio, quindi la cartella non cresce a ogni aggiornamento e non
-riempie il disco.
+Ogni aggiornamento mette da parte la fotografia della configurazione com'era
+*prima* di essere toccata. L'installer conserva gli ultimi **tre backup
+completi**: i più vecchi vengono rimossi solo dopo che il nuovo è stato scritto.
 
-- **Dove**: `~/.local/state/labwc-q4os/backups/` (una sola cartella, la più recente).
+- **Dove**: `~/.local/state/labwc-q4os/backups/`.
 - **Quando**: all'inizio dell'installazione, prima che l'installer scriva
   qualsiasi file.
 - **Cosa salva**: tutte le configurazioni che l'installer può modificare —
@@ -1365,8 +1405,11 @@ riempie il disco.
   `~/.config`, le scorciatoie `.desktop` del progetto e i file di sistema
   (GRUB, tastiera, zramswap, sysctl, keyd, policy di Chromium e Firefox).
 
-**Ripristino, dall'ultimo backup.** È la **prima domanda** dell'installer e
-il default è **No**:
+<img src="preview/install-backups.png" alt="Backup: ultimi tre disponibili" width="640">
+
+**Ripristino selezionabile.** `./install.sh --list-backups` elenca le
+generazioni; `./install.sh --restore ID` ripristina quella scelta. Senza ID
+usa l'ultima. È anche la **prima domanda** dell'installer, default **No**:
 
 <details>
 <summary>Prompt di ripristino</summary>
@@ -1399,11 +1442,11 @@ dai nomi noti (`config/*`, `system/grub.default`, `system/keyboard`,
 `system/labwc-q4os-extensions.json`,
 `system/firefox-esr-distribution-policies.json`).
 
-La nuova copia viene preparata e solo dopo la vecchia viene rimossa
-(`backup_ensure` → `prune_backups`), così un aggiornamento interrotto non
-lascia mai il sistema senza backup. Il ripristino **sovrascrive** lo stato
-attuale con quello del backup: le modifiche fatte dopo l'ultimo aggiornamento
-vanno perse.
+La nuova copia viene preparata, marcata `.complete` e solo dopo la retention
+rimuove le generazioni oltre le tre (`backup_ensure` → `backup_finalize` →
+`prune_backups`), così un aggiornamento interrotto non lascia mai il sistema
+senza backup. Il ripristino **sovrascrive** lo stato attuale con quello del
+backup: le modifiche fatte dopo l'ultimo aggiornamento vanno perse.
 
 </details>
 
@@ -1527,6 +1570,7 @@ labwc-q4os/
 │   ├── labwc-desktop-menu         # selettore desktop 1-4
 │   ├── labwc-power-menu           # menu sessione Fuzzel/Zenity
 │   ├── labwc-sysinfo              # versioni e informazioni sistema
+│   ├── labwc-terminal             # foot o Terminator, scelta utente
 │   ├── labwc-battery-indicator    # indicatore batteria in basso (neon)
 │   ├── labwc-touchscreen          # rileva /dev/input/eventX del touchscreen
 │   ├── labwc-touch-tap            # tap touch: 2 dita=destro, 3 dita=Esc
@@ -1599,8 +1643,11 @@ Dati e strumenti:
 ~/.local/state/labwc-q4os/session.log
 ~/.local/state/labwc-q4os/update-status.json
 ~/.config/labwc/update-check.enabled
+~/.config/labwc/terminal
+~/.config/labwc/session-options.conf
 ~/.config/labwc/battery-indicator.conf
-~/.local/share/labwc-q4os/backups/<data>/
+~/.local/state/labwc-q4os/session-ready
+~/.local/state/labwc-q4os/backups/<data-ora>/
 ```
 
 Sistema (con `sudo`):
@@ -1721,13 +1768,15 @@ Il percorso di TDM può essere `/usr/sbin/tdm` o `/opt/trinity/bin/tdm`; verific
 con `command -v tdm` prima di sovrascrivere il file.
 
 **Ripristinare le configurazioni precedenti**
-I backup sono in:
+Elenca i backup e scegli la generazione:
 
-```text
-~/.local/share/labwc-q4os/backups/<data>/
+```bash
+./install.sh --list-backups
+./install.sh --restore 20261129-183007
 ```
 
-Copiali indietro nelle rispettive directory `~/.config/`.
+I backup sono in `~/.local/state/labwc-q4os/backups/<data-ora>/`; l'installer
+conserva gli ultimi tre completi.
 
 **Disinstallare la sessione**
 ```bash
