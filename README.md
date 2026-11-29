@@ -10,52 +10,15 @@ senza escludere nessuno.</em></h3>
 
 🇮🇹 **Italiano** · 🇬🇧 [Read this README in English](README.en.md)
 
-**labwc-q4os è lo script “resuscita morti”:** riporta a un sistema Debian
-completo, veloce e amministrabile macchine che altrimenti sarebbero state
-sostituite, senza cambiare hardware.
+**Un desktop Debian leggero, pronto all’uso, per Q4OS 6 e Debian 13.** labwc-q4os aggiunge una sessione Wayland senza sostituire Trinity o Plasma.
 
-Ogni anno milioni di computer ancora perfettamente funzionanti vengono
-dismessi solo perché il software di serie è diventato lento, pesante o non più
-aggiornato. **labwc-q4os** li trasforma in postazioni veloci, moderne e sicure,
-senza cambiare hardware.
+- Configurazione pensata per PC datati, anche con **1 GB di RAM**; Q4OS 6 è la base collaudata, Debian pura è in fase di test.
+- Include temi, barra e launcher, login, strumenti di configurazione, aggiornamenti e diagnostica.
+- Scegli **Waybar + Fuzzel** per consumi ridotti (consigliato con 1–2 GB di RAM) oppure **Noctalia v5** da provare con più memoria.
+- La modalità **Cage** avvia una sola app a schermo intero e riduce i componenti attivi.
 
-L'idea è il **riuso consapevole**. Non serve una macchina nuova per navigare,
-scrivere, lavorare o studiare: serve un sistema costruito bene. Per questo il
-progetto parte dalla solidità di **Debian**, aggiunge la configurazione pronta
-e collaudata di **Q4OS** e usa **labwc su Wayland** come desktop: un compositor
-(il programma che disegna le finestre) essenziale che consuma poche risorse,
-riduce il carico di CPU e RAM e rende l'interazione più immediata, anche con
-pochi gigabyte di memoria.
+**Q4OS resta integro:** labwc-q4os aggiunge una sessione selezionabile al login. Non richiede di cambiare hardware.
 
-Il risultato è un desktop curato e completo, con tre temi coordinati, un login
-moderno e tutti gli strumenti di uso quotidiano già configurati. Le sessioni
-Trinity e Plasma restano disponibili: labwc-q4os **aggiunge** una sessione,
-non impone una sostituzione.
-
-**Non è l'ennesima “distro veloce”.** È un intervento mirato: installato sopra
-una base già solida, restituisce un sistema completo senza toccare l'hardware.
-L'installazione è pensata per **Q4OS 6** (la configurazione collaudata oggi) e
-per una **Debian pura** (supporto in fase di test): in entrambi i casi aggiunge
-il desktop leggero, gli strumenti di amministrazione e tutto ciò che serve per
-lavorare ogni giorno.
-
-**Scegli la tua base, aggiungi il desktop leggero.** Q4OS, Debian o la
-distribuzione Debian-derivata che preferisci: lo script si occupa di labwc,
-barra, launcher, temi, login, aggiornamenti e diagnostica. L'obiettivo è un
-sistema **Debian perfettamente funzionante, veloce, intuitivo e facile da
-amministrare**, reattivo anche su macchine con **1 GB di RAM**, senza perdere
-grafica, sessioni esistenti o possibilità di scelta.
-
- **RAM consigliata:** scegli **Waybar + Fuzzel** se la VM ha **1–2 GB**;
- **Noctalia** solo se vuoi testarla con più RAM.
-
-> ### Riuso, stabilità, prestazioni
->
-> Meno rifiuti elettronici, più computer utili. labwc-q4os non richiede hardware recente né sistemi sperimentali: unisce la solidità di Debian e le ottimizzazioni di Q4OS alla leggerezza di labwc, offrendo un desktop  >
-> Wayland moderno, rapido e dai consumi ridotti.
->
-> In più, per massimizzare batteria, RAM e CPU, integra la modalità cage (kiosk): l'avvio diretto da shell di una singola applicazione predefinita, eliminando ogni elemento grafico superfluo. Il PC che hai già può tornare a essere veloce.
->
 > **[Scarica Q4OS 6](https://www.q4os.org/downloads1.html)**
 
 [![Q4OS](https://img.shields.io/badge/Q4OS-6.x%20Andromeda-1e293b?style=flat-square)](https://q4os.org)
@@ -88,6 +51,7 @@ grafica, sessioni esistenti o possibilità di scelta.
 <td align="center"><img src="preview/battery-green-right.png" alt="Indicatore batteria verde a destra"><br><em>Verde, destra</em></td>
 </tr>
 </table>
+
 
 ## Trinity o Labwc: scegli tu
 
@@ -124,6 +88,8 @@ un ambiente sobrio.**
   SVG originali coordinate alla palette.
 - **Grafica coerente**: tutte le app del progetto (Preferenze, ZRAM, Login,
   Aggiornamenti, App in Fuzzel, App nel menu) seguono il tema attivo.
+- Le finestre delle app reverseloop supportano lo scroll verticale quando il
+  contenuto supera l'altezza dello schermo.
 - **Tre schermate di login SDDM** con layout diversi (Aurora Card, Split
   Studio, Bottom Dock), tastiera IT e sessione Labwc preselezionata. Il login
   può seguire automaticamente i colori dello sfondo.
@@ -165,14 +131,12 @@ un ambiente sobrio.**
   prompt grafico puoi riconfermare l’attesa GRUB di 1 secondo.
 - zram e swappiness configurabili durante l'installazione.
 
-**In sintesi:** prima scegli se modificare i parametri; poi una piccola GUI
-con checkbox raccoglie le scelte di installazione (browser, shell, zram,
-swappiness, **GRUB a 1 secondo**, touchscreen, LookSwitcher, qpdfview). La shell
-completa con layout tastiera, display manager e tema. Poi parte
-l'installazione. Ogni domanda ha un flag corrispondente (`--keyboard`,
-`--zram`, `--touch`, `--lookswitcher`, `--shell`, `--sddm`, `--theme`,
-`--browser`, `--qpdfview`, `--grub-1s`); `--quick` e `--configure` forzano
-aggiornamento rapido o configurazione.
+**In sintesi:** il wizard GTK raccoglie le scelte principali (browser, shell,
+zram, swappiness, **GRUB a 1 secondo**, touchscreen, LookSwitcher, qpdfview),
+poi la shell completa layout, display manager e tema. Ogni domanda ha un flag
+(`--keyboard`, `--zram`, `--touch`, `--lookswitcher`, `--shell`, `--sddm`,
+`--theme`, `--browser`, `--qpdfview`, `--grub-1s`); `--quick` e `--configure`
+forzano aggiornamento rapido o configurazione.
 
 ---
 
@@ -215,120 +179,13 @@ avviato con le opzioni Wayland e le decorazioni richieste.
 
 ---
 
-## Correzioni recenti
+## Novità recenti
 
-- **Tema mantenuto**: aggiornamento rapido e cambio shell non riportano più il
-  tema a Nordic Cobalt; `~/.config/labwc/theme` ha priorità sulle opzioni
-  salvate in `/etc/labwc-q4os/install-options`.
-- **Barre in alto e niente schermo nero**: posizione predefinita **alta** per
-  Waybar e Noctalia (scritta anche nell’overlay `99-labwc-q4os.toml`). Nel
-  passaggio Noctalia → Waybar lo sfondo parte e viene verificato **prima** di
-  fermare Noctalia; Waybar riprova se esce subito.
-- **Risparmio energetico**: TLP (`tlp`, `tlp-rdw`) installato e abilitato se
-  non c’è un altro gestore; resta attivo anche in **Cage**.
-- **Scala dello schermo**: due slider identici, uno per le **finestre** e uno
-  per il **menu**. Quello del menu ridimensiona anche i titoli delle finestre
-  (font in `rc.xml` e padding in `themerc-override`); prima il menu restava
-  grande. Voce in **TOOL reverseloop → Schermo e monitor**.
-- **Posizione della barra**: nelle Preferenze si sceglie **Alto** o **Basso**
-  per Waybar e Noctalia; la scelta è immediata e resta dopo login e
-  aggiornamenti (`~/.config/labwc/bar-position`).
-- **Sfondi**: logo **reverseloop-dev** al centro, semitrasparente e tono su
-  tono, integrato nel generatore e nei tre sfondi definitivi.
-- **Aggiornamenti**: la versione online è letta dall'API GitHub, non dal file
-  raw della branch che resta in cache CDN; le nuove release si vedono subito.
-- **Indicatore batteria**: switch **Icona** accanto a **Percentuale** per
-  mostrare o nascondere l'indicatore completo.
-- **Scroll verticale** in tutte le app reverseloop quando la finestra non
-  entra nello schermo.
-- **README**: screenshot di **btop++** (solo CPU e memoria) e **Firefox** in
-  labwc con Noctalia e in cage-kiosk, con didascalia.
+- Temi, barra e login mantengono le scelte selezionate anche dopo aggiornamenti e cambi di shell.
+- Migliorati avvio della barra, cambio shell, scala schermo, indicatore batteria e risparmio energetico.
+- Aggiornamenti verificati tramite API GitHub; screenshot e didascalie dei consumi sono stati aggiornati.
 
-Tutte le modifiche, release per release: **[CHANGELOG.md](CHANGELOG.md)**.
-
----
-
-## Login moderno SDDM
-
-Se il sistema usa **TDM**, l'installer propone di passare a **SDDM** (default
-sì; `--keep-tdm` per restare su TDM). Con SDDM vengono installate **tre
-schermate di login complete**, ognuna con layout e stile diversi:
-
-| Tema | Colore | Layout |
-|---|---|---|
-| **Aurora Card** | blu | card di vetro centrale, aurora animata, griglia di punti |
-| **Split Studio** | rosso tenue | pannello laterale con orologio grande, form a destra, spigoli netti |
-| **Bottom Dock** | verde salvia | barra orizzontale in basso, alone radiale, form compatto |
-
-Tutte hanno selettore **utente** e **sessione** (Trinity/TDE e Labwc), campo
-password, orologio e data in italiano, pulsanti Spegni/Riavvia/Sospendi e
-l'indicazione **Tastiera: IT**. La sessione **Labwc è preselezionata**.
-
-| Aurora Card (blu) | Split Studio (rosso) | Bottom Dock (verde) |
-|---|---|---|
-| ![Aurora Card](preview/login-aurora-card.png) | ![Split Studio](preview/login-split-studio.png) | ![Bottom Dock](preview/login-bottom-dock.png) |
-
-**Sincronizzazione con lo sfondo.** Nelle Preferenze c'è lo switch *Login con
-gli stessi colori dello sfondo*: quando è attivo, cambiare tema desktop
-(blu/rosso/verde) aggiorna automaticamente anche il login. Lo switch si trova
-nello stesso pannello del cambio sfondo. Per scegliere una schermata diversa
-dal tema, usa l'app **Schermata di login** (menu del tasto destro):
-
-```bash
-labwc-login-theme              # grafica: tre anteprime + switch
-labwc-login-theme --show       # stato in JSON
-labwc-login-theme --apply muted-crimson
-```
-
-L'applicazione al login richiede la password di root una sola volta
-(`pkexec`); il cambio diventa effettivo al login successivo.
-
-Al centro dello sfondo, dietro le card, il **logo reverseloop-dev** compare
-**una sola volta, grande e centrato**, con **2 cm di margine a sinistra e a
-destra**: monocromatico, tinto con il colore del tema (blu `#3b82f6`,
-rosso `#c0565b`, verde `#4d9375`) e molto trasparente, come prima. Il PNG si
-genera in `/usr/share/labwc-q4os/login-themes/<tema>/logo-pattern.png` con
-`scripts/generate-login-logo.py` (Pillow, stessa maschera di luminanza degli
-sfondi, seed fisso per tema: il risultato è sempre identico).
-
-![App Schermata di login](preview/login-theme-gui.png)
-
-La tastiera del login è **IT** per impostazione predefinita: l'installer usa
-`localectl`, `/etc/default/keyboard` e un fallback in
-`/etc/X11/xorg.conf.d/00-keyboard.conf` per SDDM (X11); labwc usa
-`XKB_DEFAULT_LAYOUT=it`. Per cambiare layout al login:
-
-```bash
-sudo localectl set-keyboard-layout it
-# oppure it,us
-```
-
-### Se il login era Plasma o Breeze
-
-Se SDDM era configurato dal desktop **Plasma** (tema Breeze o greeter Wayland),
-l'installer lo rileva e scrive `/etc/sddm.conf.d/zz-labwc-q4os.conf`: essendo
-l'ultimo drop-in, prevale sui file di Plasma e forza tema `labwc-q4os`,
-`DisplayServer=x11` e sessione `labwc.desktop`.
-
-La sessione Labwc usa anche un piccolo wrapper
-`/usr/local/libexec/labwc-q4os/labwc-session`: imposta `HOME` e le variabili
-XDG corrette, ripara la configurazione se manca (`labwc-doctor --fix`) e scrive
-l'esito in `~/.local/state/labwc-q4os/session.log`. Il watchdog avvia Waybar o
-Noctalia se non sono attive, senza ricaricare il desktop a ogni login: la
-ricarica automatica con popup è stata rimossa perché superflua. Se serve,
-**Ricarica menu e desktop** resta disponibile dal menu e con `Super+Shift+R`.
-
-Se dopo l'installazione il login mostra ancora Plasma:
-```bash
-sudo systemctl restart sddm
-# controllo dei file:
-grep -R "Current=" /etc/sddm.conf /etc/sddm.conf.d 2>/dev/null
-cat /usr/share/wayland-sessions/labwc.desktop
-```
-
-Se scegli di mantenere TDM, il tema SDDM viene comunque installato ma non
-usato: TDM non supporta le sessioni Wayland. In quel caso avvia
-`labwc` da TTY o reinstalla con `./install.sh --sddm`.
+Dettagli release per release: **[CHANGELOG.md](CHANGELOG.md)**.
 
 ---
 
@@ -349,354 +206,6 @@ Wayland — l'installer propone di installare e attivare **SDDM** (default sì),
 mantenendo Trinity/Plasma selezionabili al login. Con `--keep-tdm` il display
 manager non viene toccato; in tal caso si può avviare Labwc da TTY con
 `dbus-run-session labwc`.
-
-### Browser, estensioni e qpdfview
-
-L'installer permette di scegliere con una breve descrizione:
-
-1. **Chromium** — motore di Chrome, massima compatibilità con le web app;
-   estensioni dal Chrome Web Store. Usa più RAM: scegli questo se le web app
-   devono funzionare senza sorprese.
-2. **Firefox ESR** (`firefox-esr`) — Firefox stabile e leggero: più privacy,
-   estensioni dal catalogo Mozilla e meno RAM di Chromium. Consigliato sui PC
-   datati.
-3. **Entrambi** — installa Chromium e Firefox ESR, ognuno con le sue estensioni.
-4. **Nessuno** — non installa e non modifica nessun browser.
-
-Il browser scelto **non viene reinstallato** se è già presente. Se scegli un
-browser diverso da quello già installato, l'installer chiede se **disinstallare
-l'altro** (default: no). Con `--yes` o aggiornamento rapido non viene rimosso
-nulla.
-
-**Chromium** usa la policy
-`/etc/chromium/policies/managed/labwc-q4os-extensions.json` e al primo avvio
-installa dal Chrome Web Store:
-
-- **uBlock Origin Lite** (`ddkjiahejlhfcafbddmgiahcphecmpfh`);
-- **Privacy Badger** (`pkehgijcmpdhfbdbbnkijodmdjhbjlgp`);
-- **enhanced-h264ify** (`omkfmpieigblcllmkgbflkikinpkodlk`).
-
-| uBlock Origin Lite | Privacy Badger | enhanced-h264ify |
-|---|---|---|
-| ![uBlock Origin Lite](preview/addon-ublock-origin-lite.png) | ![Privacy Badger](preview/addon-privacy-badger.png) | ![enhanced-h264ify](preview/addon-enhanced-h264ify.png) |
-
-**Firefox ESR** arriva dal repository Debian; il comando è `firefox-esr`. La
-policy in `/etc/firefox-esr/policies/policies.json` (copiata anche in
-`/usr/share/firefox-esr/distribution/`) aggiunge dal catalogo Mozilla:
-
-- **uBlock Origin** (`uBlock0@raymondhill.net`);
-- **Privacy Badger** (`jid1-MnnxcxisBPnSXQ@jetpack`);
-- **enhanced-h264ify** (`9a41dee2-b924-4161-a971-7fb35c053a4a`).
-
-In più limita i processi web a **2** (`dom.ipc.processCount`) e scarica le
-schede in background quando la RAM è bassa
-(`browser.tabs.unloadOnLowMemory`): meno memoria usata, a costo di un
-isolamento leggermente minore tra le schede.
-
-Entrambi i browser ricevono il preferito **YouTube 360p** (`https://youtube.it/`).
-In Chromium l'estensione locale imposta la qualità a 360p; in Firefox ESR viene
-installata la stessa estensione come XPI nella cartella `distribution`.
-
-**enhanced-h264ify** è l'addon per i video. Di default blocca **AV1**, **VP9** e
-**VP8** su YouTube: il sito serve così il flusso **H.264** (`avc1`), che quasi
-tutte le GPU degli ultimi 15 anni decodificano in hardware. I **60fps** restano
-attivi. Se il PC fatica ancora, apri l'icona dell'estensione e spunta
-**Block 60fps**. Verifica: tasto destro sul player YouTube → **Statistiche per
-nerd** → **Codecs** deve mostrare `avc1`, non `av01` o `vp09`. Se il browser è
-aperto durante l'installazione, chiudilo e riaprilo per applicare la policy.
-
-Flag: `--browser chromium|firefox|none`; restano validi `--chromium`,
-`--firefox`, `--no-chromium` e `--no-browser`. Con `--skip-apt` il browser
-non può essere installato, ma le estensioni vengono configurate se è già
-presente.
-
-Per YouTube è stato scelto **FreeTube**: client con interfaccia grafica,
-installato dal pacchetto ufficiale `.deb`. È l’unica app YouTube inclusa:
-niente SMTube o lettori WebKit obsoleti.
-
-### Tasti volume e AVVIA CAGE
-
-I tasti **volume su/giù/mute** vengono intercettati da `keyd` e funzionano
-anche dentro Cage.
-
-**Cos’è Cage e perché lo uso.** labwc è il desktop normale: barra, menu,
-finestre, sfondo. **Cage** invece è un compositore minimale che mostra **una
-sola applicazione a tutto schermo**, senza barra, senza menu e senza desktop.
-Quando si avvia un’app in Cage, labwc viene **chiuso davvero** (non è una
-finestra a schermo intero dentro labwc): restano in memoria solo Cage e l’app.
-Ho scelto Cage per i PC vecchi e i Chromebook con poca RAM: un video o un
-browser occupano quasi tutta la memoria disponibile, quindi Cage toglie di
-mezzo tutto il resto. Alla chiusura dell’app, labwc riparte da solo. Poiché
-labwc viene chiuso, **salva i documenti prima**: le modifiche non salvate
-vanno perse.
-
-Progetti: **Cage** — <https://github.com/cage-kiosk/cage> · **labwc** —
-<https://github.com/labwc/labwc> e <https://labwc.github.io/>.
-
-Nel menu **TOOL reverseloop** la voce **AVVIA CAGE** chiude labwc e apre una
-console dentro Cage: da lì si avviano direttamente:
-```
-chromium
-firefox-esr
-labwc-freetube-cage    # FreeTube con pulsante X o Ctrl+Shift+Q
-```
-Con i collegamenti **(cage)** labwc viene chiuso, l’app parte in Cage e, alla
-chiusura, labwc riparte automaticamente. Dopo un aggiornamento dello script
-serve **un logout/login una volta** per caricare il nuovo wrapper di sessione;
-fino ad allora Cage usa il fallback annidato. La voce **FreeTube (cage)** chiede conferma prima
-di chiudere labwc. Se lanci `cage` manualmente da una console, invece, resti
-nella shell: usa `labwc-return` o `Ctrl+Alt+F1`.
-
-Nella console di **AVVIA CAGE**, digitare `exit` chiude **definitivamente**
-Cage e tutte le app rimaste, esattamente come la X di FreeTube: il wrapper di
-sessione termina l’albero di processi e labwc riparte. Non serve più
-`labwc-return` per questo caso. Salva i documenti aperti prima di uscire.
-
-![Cage pura con shell nera](preview/cage-black.png)
-
-**Batteria in Cage (Ctrl+Alt+B).** Le app avviate in Cage — dal menu, dai
-collegamenti *(cage)* o a mano con `labwc-cage` — passano da `labwc-cage-app`.
-In Cage non esiste layer-shell e c'è un solo client, quindi il HUD viene
-disegnato **dentro l'app** (`labwc-cage-hud`): Chromium, Chrome, Brave, Edge,
-Vivaldi, Opera e FreeTube usano il **DevTools locale** su `127.0.0.1`;
-**Firefox** usa il suo **WebDriver BiDi** (`--remote-debugging-port`).
-Il riquadro è **visibile all'avvio** in basso a sinistra, con batteria,
-percentuale e la combinazione accanto: `clicca o Ctrl+Alt+B per nascondere`
-(verde, ambra sotto il 35%, rossa sotto il 15%; "in carica" se collegato;
-"AC" senza batteria). Un **clic sul riquadro** lo ritrae verso sinistra con
-un'animazione e lascia a vista una **linguetta** sottile; un clic sulla
-linguetta lo riapre. Per tastiera **Ctrl+Alt+B** (e `Ctrl+.` come alias); dove
-Alt+lettera apre i menu (Firefox) vale **Ctrl+Shift+.** (Ctrl+>).
-
-**Addon batteria (Firefox e Chromium).** L'installer aggiunge anche un addon
-(`addons/battery-hud`) che disegna lo stesso HUD **dentro ogni pagina**,
-indipendente dal DevTools: mostra percentuale, stato di carica e **durata
-stimata** (`≈ 3h 20m`, oppure `≈ 1h 10m al pieno` in carica), calcolata dal
-native host `battery-native-host` leggendo `/sys/class/power_supply`.
-- Firefox: XPI di distribuzione in `/usr/lib/firefox-esr/browser/extensions`,
-  con pref di sistema che consente l'addon non firmato (ESR).
-- Chromium/Chrome: estensione in `/usr/share/labwc-q4os/battery-hud/chromium`,
-  caricata da `labwc-cage-app` con `--load-extension`.
-- Native messaging dichiarato in `/usr/lib/mozilla/native-messaging-hosts` e
-  `/etc/chromium|/etc/opt/chrome/native-messaging-hosts`.
-Se l'addon è attivo, il HUD iniettato da `labwc-cage-hud` non viene duplicato
-(marcatore `data-lbqc-ext`). Stesso clic/linguetta/Ctrl+Alt+B. Il HUD compare
-anche sulla **nuova scheda** (pagina interna dell'addon) e lo stato "chiuso"
-viene ricordato: se lo nascondi, resta nascosto anche aprendo altre pagine e
-schede.
-
-**Mouse in Cage.** Cage su DRM (accesso diretto alla scheda video) legge
-direttamente mouse e tastiera: serve il backend `libinput` accanto a `drm` (`WLR_BACKENDS=drm,libinput`) e l’utente nel
-gruppo `input`. L’installer aggiunge il gruppo quando installa Cage e usa il
-cursore software. Serve un logout/login una volta dopo l’aggiornamento; senza
-uno dei due requisiti le app in Cage non ricevono il puntatore, anche se Cage
-si avvia.
-
-**Touchpad.** Tap a due dita invia il **tasto destro**. Il click fisico usa
-le aree del touchpad: **in basso a sinistra = sinistro**, **in basso a destra
-= destro** (`tapButtonMap lrm`, `clickMethod buttonAreas`); vale anche per il
-touchpad “Elan Touchpad” dei Chromebook. È configurato in `rc.xml` e si
-applica con `labwc --reconfigure` o al login.
-
-**Touchscreen.** Un dito è il click sinistro nativo. **Due dita = tasto
-destro**, **tre dita = Esc**: serve a uscire dallo schermo intero di FreeTube
-o del browser, sia in labwc sia in Cage, senza tastiera. Funziona tramite
-`labwc-touch-tap` e `/dev/uinput` (un dispositivo virtuale; l’installer dà
-accesso al gruppo `input`).
-
-**Tornare a labwc dopo Cage.** Se lanci `cage` manualmente dalla console, il
-wrapper mostra le istruzioni prima e dopo l'app. Dalla console non lanciare
-`labwc`: il compositore è ancora attivo e il DRM risulta occupato. Usa:
-```bash
-labwc-return
-```
-Nella console di **AVVIA CAGE** basta invece `exit`: Cage e le app rimaste
-vengono chiusi e labwc riparte da solo, come con la X di FreeTube.
-
-In alternativa `Ctrl+Alt+F1` riporta al VT di labwc. `labwc-return` rileva il VT
-della sessione attiva e ci ritorna; se labwc non è più attivo, riavvia SDDM.
-
-**Perché al ritorno non chiede la password.** Cage chiude **labwc**, non la
-sessione di login. SDDM resta fuori e il wrapper riavvia labwc nella stessa
-sessione: non c’è stato un logout, quindi non c’è login da rifare. Restano
-attivi solo i servizi della sessione utente (systemd, PipeWire, portali,
-keyring), necessari alle app in Cage; labwc, Noctalia, Waybar, Mako, swaybg,
-Xwayland e il controllo aggiornamenti vengono terminati. Per avere il login
-serve un logout vero dalla sessione.
-
-### FreeTube e Cage
-
-![FreeTube in Cage con HUD batteria](preview/freetube-cage-battery.png)
-
-FreeTube viene installato dal **repository APT dedicato** (GHaaAPT) o dal
-pacchetto ufficiale GitHub: circa **100 MB**, niente Flatpak/Flathub. Se
-FreeTube è già installato **non viene reinstallato**: l’installer confronta la
-versione del PC con quella del repo e aggiorna solo se quella del PC è più
-vecchia (nessun downgrade). Per evitare il loop **SABR** (un problema del sistema di streaming di YouTube,
-che mostra “reloading player according to SABR request”), l’installer usa **FreeTube 0.23.15**, ultima versione senza SABR: verifica lo
-SHA-256 e la blocca con `apt-mark hold`, quindi `apt upgrade` non la sostituisce
-e il controllo aggiornamenti interno è disattivato. Per provare l’ultima
-versione: `FREETUBE_PIN=latest ./install.sh` (può avere il bug SABR).
-L’installer chiede se installarlo e crea **due** collegamenti, come per i browser:
-**FreeTube** apre FreeTube in labwc con la normale X della finestra;
-**FreeTube (cage)** chiede conferma (avvisa che labwc verrà chiuso e che i
-file non salvati andranno persi), avvia FreeTube a schermo intero in Cage e
-mostra una **X in alto a destra** per chiuderlo; alla chiusura labwc riparte
-automaticamente. La X resta sempre in primo piano, anche durante la
-riproduzione a schermo intero, sopra i menu e i dialoghi. In alternativa
-funzionano **Ctrl+Shift+Q** e **Alt+F4**. La chiusura non dipende dalla
-finestra di FreeTube: se l’app finisce nel tray o si blocca sulla chiusura,
-il wrapper termina comunque il processo (prima `SIGTERM`, poi `SIGKILL`) e
-labwc riparte. Se anche la pagina fosse completamente bloccata, usa
-`Ctrl+Alt+F2` e da console `pkill -TERM -f freetube` (oppure riavvia). La
-qualità video predefinita è **360p** in entrambe le modalità.
-
-> ### Trasparenza: FreeTube è software di terze parti
->
-> **FreeTube è un software libero/open source di terze parti**, sviluppato dal
-> progetto FreeTube. **Non è un prodotto di Google o YouTube**, non è
-> affiliato né approvato da Google/YouTube e non è un prodotto di
-> reverseloop-dev o di labwc-q4os.
->
-> labwc-q4os si limita a **installarlo e integrarlo** con Cage e con il
-> pulsante di chiusura: non ne controlliamo il codice, non ne siamo
-> responsabili e non forniamo garanzie sul suo funzionamento o sui contenuti
-> visualizzati.
->
-> - Sito ufficiale: <https://freetubeapp.io/>
-> - Codice e progetto: <https://github.com/FreeTubeApp/FreeTube>
-> - Licenza del progetto FreeTube: vedere il repository ufficiale.
-
-Per Chromium e Firefox ESR vengono creati due collegamenti: uno normale e uno
-con suffisso **(cage)**, che usa lo stesso meccanismo a schermo intero. Se
-scegli entrambi i browser, l’installer installa e configura entrambi.
-
-Flag: `--freetube` / `--no-freetube`; `--both-browsers` per Chromium e
-Firefox ESR insieme.
-
-Firefox ESR arriva dal repository Debian e si aggiorna con
-`apt update && apt upgrade`; Noctalia usa il repository APT del progetto.
-Dopo un aggiornamento si aggiornano anche browser e shell.
-
-**qpdfview** è proposto come lettore PDF leggero, adatto ai PC vecchi:
-l'installer chiede se installarlo, non lo reinstalla se c'è già e non tocca le
-associazioni dei file. Flag: `--qpdfview` / `--no-qpdfview`; con `--skip-apt`
-la domanda non installa nulla.
-
-### Touchscreen
-
-Durante l'installazione lo script chiede se il PC ha un touchscreen; il
-default è **sì** quando `labwc-touchscreen` trova un device con
-`INPUT_PROP_DIRECT`. `--touch` / `--no-touch` saltano la domanda.
-
-Con il touchscreen attivo l'installer:
-
-- installa `wvkbd`, `lisgd`, `libinput-tools`, `wlr-randr`;
-- aggiunge l'utente al gruppo `input` (serve un nuovo login per i gesti);
-- scrive `~/.config/labwc/touchscreen.enabled`;
-- imposta in `environment`: `QT_SCALE_FACTOR=1.25`, `GDK_SCALE=1`,
-  `MOZ_USE_XINPUT2=1`;
-- porta a 13 il font di `rc.xml` e a 44 px i pulsanti del titolo nel tema;
-- all'avvio avvia `wvkbd-mobintl --hidden` e `lisgd`: **swipe dal bordo
-  inferiore verso l'alto** mostra/nasconde la tastiera con `SIGRTMIN`.
-
-Se `wvkbd` o `lisgd` non fossero disponibili nei repository, l'installer
-avvisa e il resto della sessione resta invariato.
-
-### Barra e launcher: Waybar + Fuzzel oppure Noctalia v5
-
-| Waybar | Noctalia v5 |
-|---|---|
-| ![Barra Waybar](preview/bar-waybar.png) | ![Barra Noctalia](preview/bar-noctalia.png) |
-
-Progetti: **Waybar** — <https://github.com/Alexays/Waybar> · **Noctalia** —
-<https://github.com/noctalia-dev/noctalia> e <https://noctalia.dev/>.
-
-Dopo la domanda sul touchscreen l'installer chiede come gestire barra,
-launcher e notifiche. La scelta si può forzare con `--shell waybar|noctalia`
-e si può cambiare in seguito rieseguendo l'installer con lo stesso flag.
-
-| | **Waybar + Fuzzel** (default) | **Noctalia v5** |
-|---|---|---|
-| **Cosa è** | Componenti separati: Waybar, Fuzzel, Mako, swaybg | Una shell unica: barra, launcher, notifiche, centro di controllo, sfondo, lock |
-| **Risorse** | Molto leggera su CPU, RAM e GPU; adatta a PC vecchi e VM | Nativa OpenGL ES, molto curata ma più esigente su RAM e GPU |
-| **Grafica** | GTK3, colori del tema labwc-q4os | Pannelli e animazioni proprie, palette generata dallo sfondo |
-| **Uso** | Ogni pezzo è indipendente; Fuzzel e Zenity servono anche agli strumenti del progetto | Esperienza integrata e moderna, con impostazioni grafiche unificate |
-| **Installazione** | Pacchetti Debian standard | Repository APT di terze parti `pkg.noctalia.dev`, solo Debian/Q4OS amd64/arm64 |
-| **Configurazione** | File del progetto (`configs/`) già pronti | `~/.config/noctalia/config.toml`, hot-reload |
-
-In modalità Noctalia l'installer aggiunge il repository ufficiale del progetto
-Noctalia, installa il pacchetto `noctalia`, imposta i tasti launcher
-(`Super+D`, `Super+Spazio`, `Alt+F2`) su Noctalia e usa
-`[theme] source = "wallpaper"` così la palette segue lo sfondo del tema attivo.
-Imposta anche la **cartella sfondi del progetto**
-(`~/.local/share/labwc-q4os/wallpapers`) come directory del picker Noctalia,
-così i tre sfondi compaiono nella galleria; al login applica lo sfondo del tema
-corrente. **Waybar, Mako e Fuzzel vengono rimossi** (con Fuzzel assente,
-gli strumenti del progetto usano Zenity come selettore); `swaybg` resta solo
-come sfondo immediato finché Noctalia non è pronta, poi viene fermato. Se
-l'installazione di Noctalia fallisce (rete, architettura, repository non
-raggiungibile) vengono reinstallati e attivati Waybar + Mako + swaybg, senza
-interrompere il resto.
-
-Per velocizzare il login su VM e reti lente, l'installer scrive anche
-`~/.config/noctalia/99-labwc-q4os.toml` con `offline_mode = true`: niente
-template/palette community, meteo o tassi di cambio all'avvio; la cartella
-sfondi resta quella del progetto. Su macchine **senza adattatore Bluetooth**
-il servizio `bluetooth` viene mascherato: BlueZ non può partire e senza questo
-Noctalia aspetterebbe 25 secondi il D-Bus a ogni login. Con un adattatore il
-servizio resta normale.
-
-Se si sceglie **Waybar + Fuzzel** viene rimosso il
-pacchetto `noctalia` e viceversa. Le configurazioni restano, così puoi cambiare idea
-rieseguendo l'installer con `--shell`. La sessione avvia **una sola shell**:
-al login viene fermata l'eventuale shell precedente. Un watchdog nel wrapper
-di sessione controlla dopo pochi secondi che la barra scelta sia attiva; se
-l'autostart non è partito, avvia `labwc-session-start` una volta. Così sfondo
-e barra compaiono da soli, senza dover riaprire il selettore sfondi.
-
-> Noctalia è un progetto indipendente: il repository APT è di terze parti.
-> Se preferisci ridurre le dipendenze esterne, resta sul default
-> Waybar + Fuzzel.
-
-### LookSwitcher per Trinity (solo Trinity)
-
-Per il look classico **Windows** su Q4OS Trinity esiste **XPq4**, progetto
-separato e di terze parti: <https://xpq4.sourceforge.io/>.
-
-![LookSwitcher / temi Q4OS 1](preview/lookswitcher-1.png)
-![LookSwitcher / temi Q4OS 2](preview/lookswitcher-2.png)
-![LookSwitcher / temi Q4OS 3](preview/lookswitcher-3.jpg)
-
-Se sul sistema è presente **Trinity** (la sessione classica di Q4OS), dopo la
-scelta della shell l'installer chiede se installare **LookSwitcher**, il
-selettore di temi del desktop Q4OS Trinity
-([sito Q4OS](https://www.q4os.org/) · [q4os-trinity/q4os-desktop](https://github.com/q4os-trinity/q4os-desktop)),
-con una breve descrizione. **Riguarda solo Trinity e non modifica labwc**, che
-continua a usare i suoi tre temi blu/rosso/verde.
-
-- pacchetto cercato: `lookswitcher-trinity`, fallback `lookswitcher`;
-- se i repository Q4OS non lo forniscono, nessuna modifica e avviso;
-- `--lookswitcher` / `--no-lookswitcher` per non ricevere la domanda;
-- la domanda viene saltata se Trinity non è installato o con `--skip-apt`.
-
-In aggiunta l'installer può scaricare **XPq4**, il progetto separato che porta
-il look di Windows su Q4OS Trinity
-([sito ufficiale](https://xpq4.sourceforge.io/) ·
-[codice su SourceForge](https://sourceforge.net/p/xpq4/code/) ·
-[mirror GitHub](https://github.com/pm427276/xpq4)). Il file
-`setup_xpq4-trinity_5.6-a1.qsi` viene salvato sul **Desktop dell'utente** che
-ha avviato lo script, nella cartella **`INSTALLER XPQ4`**.
-
-**XPq4 non si installa da labwc**: per completare bisogna
-
-1. uscire e scegliere la sessione **Trinity** al login;
-2. aprire il Desktop e la cartella **`INSTALLER XPQ4`**;
-3. avviare `setup_xpq4-trinity_5.6-a1.qsi` e seguire l'installer grafico.
-
-Flag: `--xpq4` / `--no-xpq4`.
-
----
 
 ## Installazione
 
@@ -724,8 +233,7 @@ cd labwc-q4os
 ### Opzioni
 
 <details>
-<summary>Mostra i dettagli tecnici</summary>
-
+<summary>Opzioni dell'installer</summary>
 
 | Opzione | Effetto |
 |---|---|
@@ -812,16 +320,14 @@ swap e RAM in tempo reale.
 Al termine, se SDDM è stato attivato riavvia il sistema e scegli **Labwc**
 dal login. Con TDM: **Menu → Session Type → Labwc** (se disponibile).
 
+</details>
+
 I comandi `labwc-*` sono installati in `~/.local/bin`, che Debian/Q4OS
 aggiunge al `PATH` al login. Se il tuo profilo non lo fa:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
-
----
-
-</details>
 
 ## Dopo l'installazione
 
@@ -892,12 +398,17 @@ lo sfondo del tema.
 
 Comandi:
 
+<details>
+<summary>Comandi per cambiare tema</summary>
+
 ```bash
 labwc-theme-switcher                 # selettore Fuzzel/Zenity
 labwc-theme-switcher nordic-cobalt   # cambio diretto
 labwc-theme-switcher muted-crimson
 labwc-theme-switcher sage-emerald
 ```
+
+</details>
 
 Gli sfondi 2560×1440 sono **pre-generati e inclusi nel repository**
 (`configs/wallpapers/`): l'installazione li **copia** in pochi istanti, senza
@@ -907,9 +418,14 @@ grana e vignettatura). Nessun link esterno, nessuna licenza di terzi.
 
 Rigenerazione manuale, se vuoi crearli da zero:
 
+<details>
+<summary>Rigenera gli sfondi</summary>
+
 ```bash
 labwc-generate-wallpapers
 ```
+
+</details>
 
 Le immagini finiscono in `~/.local/share/labwc-q4os/wallpapers/`.
 
@@ -951,6 +467,251 @@ nuovo tema; Waybar viene riavviata. Se PCManFM era già aperto, chiudilo e
 riaprilo per vedere subito le nuove icone.
 
 ![Icone dei tre temi](preview/icons.png)
+
+---
+
+### LookSwitcher per Trinity (solo Trinity)
+
+Per il look classico **Windows** su Q4OS Trinity esiste **XPq4**, progetto
+separato e di terze parti: <https://xpq4.sourceforge.io/>.
+
+![LookSwitcher / temi Q4OS 1](preview/lookswitcher-1.png)
+![LookSwitcher / temi Q4OS 2](preview/lookswitcher-2.png)
+![LookSwitcher / temi Q4OS 3](preview/lookswitcher-3.jpg)
+
+Se sul sistema è presente **Trinity** (la sessione classica di Q4OS), dopo la
+scelta della shell l'installer chiede se installare **LookSwitcher**, il
+selettore di temi del desktop Q4OS Trinity
+([sito Q4OS](https://www.q4os.org/) · [q4os-trinity/q4os-desktop](https://github.com/q4os-trinity/q4os-desktop)),
+con una breve descrizione. **Riguarda solo Trinity e non modifica labwc**, che
+continua a usare i suoi tre temi blu/rosso/verde.
+
+- pacchetto cercato: `lookswitcher-trinity`, fallback `lookswitcher`;
+- se i repository Q4OS non lo forniscono, nessuna modifica e avviso;
+- `--lookswitcher` / `--no-lookswitcher` per non ricevere la domanda;
+- la domanda viene saltata se Trinity non è installato o con `--skip-apt`.
+
+In aggiunta l'installer può scaricare **XPq4**, il progetto separato che porta
+il look di Windows su Q4OS Trinity
+([sito ufficiale](https://xpq4.sourceforge.io/) ·
+[codice su SourceForge](https://sourceforge.net/p/xpq4/code/) ·
+[mirror GitHub](https://github.com/pm427276/xpq4)). Il file
+`setup_xpq4-trinity_5.6-a1.qsi` viene salvato sul **Desktop dell'utente** che
+ha avviato lo script, nella cartella **`INSTALLER XPQ4`**.
+
+**XPq4 non si installa da labwc**: per completare bisogna
+
+1. uscire e scegliere la sessione **Trinity** al login;
+2. aprire il Desktop e la cartella **`INSTALLER XPQ4`**;
+3. avviare `setup_xpq4-trinity_5.6-a1.qsi` e seguire l'installer grafico.
+
+Flag: `--xpq4` / `--no-xpq4`.
+
+---
+
+## Barra e launcher: Waybar + Fuzzel oppure Noctalia v5
+
+| Waybar | Noctalia v5 |
+|---|---|
+| ![Barra Waybar](preview/bar-waybar.png) | ![Barra Noctalia](preview/bar-noctalia.png) |
+
+Progetti: **Waybar** — <https://github.com/Alexays/Waybar> · **Noctalia** —
+<https://github.com/noctalia-dev/noctalia> e <https://noctalia.dev/>.
+
+Dopo la domanda sul touchscreen l'installer chiede come gestire barra,
+launcher e notifiche. La scelta si può forzare con `--shell waybar|noctalia`
+e si può cambiare in seguito rieseguendo l'installer con lo stesso flag.
+
+| | **Waybar + Fuzzel** (default) | **Noctalia v5** |
+|---|---|---|
+| **Cosa è** | Componenti separati: Waybar, Fuzzel, Mako, swaybg | Una shell unica: barra, launcher, notifiche, centro di controllo, sfondo, lock |
+| **Risorse** | Molto leggera su CPU, RAM e GPU; adatta a PC vecchi e VM | Nativa OpenGL ES, molto curata ma più esigente su RAM e GPU |
+| **Grafica** | GTK3, colori del tema labwc-q4os | Pannelli e animazioni proprie, palette generata dallo sfondo |
+| **Uso** | Ogni pezzo è indipendente; Fuzzel e Zenity servono anche agli strumenti del progetto | Esperienza integrata e moderna, con impostazioni grafiche unificate |
+| **Installazione** | Pacchetti Debian standard | Repository APT di terze parti `pkg.noctalia.dev`, solo Debian/Q4OS amd64/arm64 |
+| **Configurazione** | File del progetto (`configs/`) già pronti | `~/.config/noctalia/config.toml`, hot-reload |
+
+In modalità Noctalia l'installer aggiunge il repository ufficiale del progetto
+Noctalia, installa il pacchetto `noctalia`, imposta i tasti launcher
+(`Super+D`, `Super+Spazio`, `Alt+F2`) su Noctalia e usa
+`[theme] source = "wallpaper"` così la palette segue lo sfondo del tema attivo.
+Imposta anche la **cartella sfondi del progetto**
+(`~/.local/share/labwc-q4os/wallpapers`) come directory del picker Noctalia,
+così i tre sfondi compaiono nella galleria; al login applica lo sfondo del tema
+corrente. **Waybar, Mako e Fuzzel vengono rimossi** (con Fuzzel assente,
+gli strumenti del progetto usano Zenity come selettore); `swaybg` resta solo
+come sfondo immediato finché Noctalia non è pronta, poi viene fermato. Se
+l'installazione di Noctalia fallisce (rete, architettura, repository non
+raggiungibile) vengono reinstallati e attivati Waybar + Mako + swaybg, senza
+interrompere il resto.
+
+Per velocizzare il login su VM e reti lente, l'installer scrive anche
+`~/.config/noctalia/99-labwc-q4os.toml` con `offline_mode = true`: niente
+template/palette community, meteo o tassi di cambio all'avvio; la cartella
+sfondi resta quella del progetto. Su macchine **senza adattatore Bluetooth**
+il servizio `bluetooth` viene mascherato: BlueZ non può partire e senza questo
+Noctalia aspetterebbe 25 secondi il D-Bus a ogni login. Con un adattatore il
+servizio resta normale.
+
+Se si sceglie **Waybar + Fuzzel** viene rimosso il
+pacchetto `noctalia` e viceversa. Le configurazioni restano, così puoi cambiare idea
+rieseguendo l'installer con `--shell`. La sessione avvia **una sola shell**:
+al login viene fermata l'eventuale shell precedente. Un watchdog nel wrapper
+di sessione controlla dopo pochi secondi che la barra scelta sia attiva; se
+l'autostart non è partito, avvia `labwc-session-start` una volta. Così sfondo
+e barra compaiono da soli, senza dover riaprire il selettore sfondi.
+
+> Noctalia è un progetto indipendente: il repository APT è di terze parti.
+> Se preferisci ridurre le dipendenze esterne, resta sul default
+> Waybar + Fuzzel.
+
+## Waybar
+
+![Desktop completo con Waybar](preview/desktop-waybar-blue.png)
+
+Moduli attivi:
+
+| Modulo | Interazione |
+|---|---|
+| Launcher icona menu | Click: Fuzzel · tasto destro: App nel menu Labwc |
+| Taskbar | Click: attiva · centrale: chiude · destro: fullscreen |
+| Orologio | Click: calendario · tooltip: mese |
+| Tray | Applicazioni di sistema |
+| Audio | Click: `pavucontrol` |
+| Rete | Click: `nm-connection-editor` |
+| Batteria | Dettagli con `upower` (se presente) |
+| CPU / RAM | Utilizzo in tempo reale |
+| icona sessione | Click: menu sessione · destro: swaylock |
+
+La posizione della barra (alto o basso) si sceglie da **Preferenze della
+scrivania Labwc** ed è salvata in `~/.config/labwc/bar-position`: vale sia per
+Waybar sia per Noctalia. Il **default è alto**; la scelta viene scritta anche
+nella configurazione Noctalia (`99-labwc-q4os.toml`) e applicata via IPC con
+retry. Passando da Noctalia a Waybar lo sfondo viene avviato e verificato prima
+di fermare Noctalia, quindi non resta lo schermo nero; Waybar riprova una volta
+se il primo avvio fallisce.
+
+Il modulo workspace sperimentale (`wlr/workspaces`) non è incluso nel pacchetto
+Waybar di Debian. La barra usa quindi la **taskbar** con le finestre aperte; per
+cambiare desktop usa `Super + 1…4` (o la rotellina sul desktop).
+
+File:
+
+<details>
+<summary>File di configurazione Waybar</summary>
+
+```text
+~/.config/waybar/config.jsonc
+~/.config/waybar/style.css
+```
+
+</details>
+
+Dopo una modifica: `Super + Shift + R`.
+
+### Indicatore batteria in basso
+
+Oltre al modulo batteria della Waybar, la scrivania mostra un piccolo
+**indicatore in basso**: corpo della batteria che si riempie in base alla
+percentuale, percentuale esatta e contorno con effetto **neon** nei colori del
+tema. È trasparente, non ruba il focus e si posiziona a **sinistra**, **centro**
+o **destra** (default: sinistra); su PC senza batteria non compare.
+
+Si configura da **Preferenze della scrivania Labwc**, con il cambio applicato
+subito:
+
+- posizione: Sinistra / Centro / Destra;
+- **Percentuale**: on/off (resta il disegno della batteria);
+- **Icona**: on/off per mostrare o nascondere l'intero indicatore (icona e
+  percentuale insieme), con `show_indicator` nel file di configurazione.
+
+| Sinistra | Centro | Destra |
+|---|---|---|
+| ![Indicatore a sinistra](preview/battery-red-left.png) | ![Indicatore al centro](preview/battery-blue-center.png) | ![Indicatore a destra](preview/battery-green-right.png) |
+
+File: `~/.config/labwc/battery-indicator.conf`.
+
+---
+
+## Fuzzel
+
+File: `~/.config/fuzzel/fuzzel.ini`.
+
+- icone abilitate;
+- font Inter con fallback;
+- bordo arrotondato, overlay centrato;
+- colori del tema attivo.
+
+Uso da terminale:
+
+<details>
+<summary>Esempi d'uso di Fuzzel</summary>
+
+```bash
+fuzzel
+printf 'Voce 1\nVoce 2\n' | fuzzel --dmenu
+scelta="$(printf 'Si\nNo\n' | fuzzel --dmenu --prompt='Confermi? ')"
+```
+
+</details>
+
+### Aggiungere o togliere un link in Fuzzel
+
+Fuzzel mostra i link come normali applicazioni `.desktop`. L'app **App in
+Fuzzel** (`labwc-fuzzel-apps`, tasto destro → *TOOL reverseloop → App in Fuzzel*)
+fa tutto dalla grafica: nome, comando con selettore file, commento e **scelta
+dell'icona** dal set installato o da un PNG/SVG.
+
+![App in Fuzzel](preview/fuzzel-apps.png)
+
+La rimozione è limitata alle voci create dall'utente in
+`~/.local/share/applications`: le applicazioni di sistema in
+`/usr/share/applications` non vengono mai toccate. Se una voce utente copre
+un'app di sistema, l'app avvisa che rimuovendola ricompare quella di sistema.
+
+Da terminale:
+
+<details>
+<summary>Comandi di App in Fuzzel</summary>
+
+```bash
+labwc-fuzzel-apps --list
+labwc-fuzzel-apps --add "Mio link" --exec "xdg-open https://example.com" \
+    --icon web-browser --comment "Sito preferito"
+labwc-fuzzel-apps --remove mio-link.desktop
+```
+
+</details>
+
+Aggiunta manuale, se preferisci:
+
+<details>
+<summary>File .desktop manuale</summary>
+
+```ini
+# ~/.local/share/applications/mio-link.desktop
+[Desktop Entry]
+Type=Application
+Name=Mio link
+Comment=Sito web preferito
+Exec=xdg-open https://example.com
+Icon=web-browser
+Terminal=false
+Categories=Network;
+```
+
+</details>
+
+<details>
+<summary>Aggiorna il database delle app</summary>
+
+```bash
+update-desktop-database ~/.local/share/applications
+```
+
+</details>
+
+Il link appare in Fuzzel e nella categoria **Internet** del menu desktop.
 
 ---
 
@@ -1094,60 +855,275 @@ Voce **Ricarica menu e desktop** oppure `Super + Shift + R`:
 
 ---
 
-## Aiuto integrato
+## Browser, estensioni e qpdfview
 
-`Super + Shift + H`, doppio clic sinistro sul desktop, oppure tasto destro →
-**Aiuto, scorciatoie e sistema**, apre una guida italiana con:
+L'installer permette di scegliere con una breve descrizione:
 
-- tutti i tasti rapidi;
-- uso di Fuzzel e modalità `--dmenu`;
-- percorso e scopo di ogni file di configurazione;
-- esempi per modificare `rc.xml`, `style.css`, `fuzzel.ini`, `mako/config`,
-  `autostart` e `environment`;
-- comandi di ricarica e troubleshooting;
-- gestione screenshot e cronologia appunti;
-- versione script, data di installazione, versioni delle app, tema, sessione
-  e link al repository.
+1. **Chromium** — motore di Chrome, massima compatibilità con le web app;
+   estensioni dal Chrome Web Store. Usa più RAM: scegli questo se le web app
+   devono funzionare senza sorprese.
+2. **Firefox ESR** (`firefox-esr`) — Firefox stabile e leggero: più privacy,
+   estensioni dal catalogo Mozilla e meno RAM di Chromium. Consigliato sui PC
+   datati.
+3. **Entrambi** — installa Chromium e Firefox ESR, ognuno con le sue estensioni.
+4. **Nessuno** — non installa e non modifica nessun browser.
 
-Il file sorgente è `~/.config/labwc/help.txt`.
+Il browser scelto **non viene reinstallato** se è già presente. Se scegli un
+browser diverso da quello già installato, l'installer chiede se **disinstallare
+l'altro** (default: no). Con `--yes` o aggiornamento rapido non viene rimosso
+nulla.
 
-![Guida integrata di labwc](preview/help.png)
+**Chromium** usa la policy
+`/etc/chromium/policies/managed/labwc-q4os-extensions.json` e al primo avvio
+installa dal Chrome Web Store:
 
----
+- **uBlock Origin Lite** (`ddkjiahejlhfcafbddmgiahcphecmpfh`);
+- **Privacy Badger** (`pkehgijcmpdhfbdbbnkijodmdjhbjlgp`);
+- **enhanced-h264ify** (`omkfmpieigblcllmkgbflkikinpkodlk`).
 
-## Tastiera italiana e layout di login
+| uBlock Origin Lite | Privacy Badger | enhanced-h264ify |
+|---|---|---|
+| ![uBlock Origin Lite](preview/addon-ublock-origin-lite.png) | ![Privacy Badger](preview/addon-privacy-badger.png) | ![enhanced-h264ify](preview/addon-enhanced-h264ify.png) |
 
-Durante l'installazione viene rilevato il layout del sistema e della lingua.
-Con locale italiano il default è **`it`**; è possibile scegliere anche
-`us` o `it,us` (Alt+Shift per passare da uno all'altro).
+**Firefox ESR** arriva dal repository Debian; il comando è `firefox-esr`. La
+policy in `/etc/firefox-esr/policies/policies.json` (copiata anche in
+`/usr/share/firefox-esr/distribution/`) aggiunge dal catalogo Mozilla:
+
+- **uBlock Origin** (`uBlock0@raymondhill.net`);
+- **Privacy Badger** (`jid1-MnnxcxisBPnSXQ@jetpack`);
+- **enhanced-h264ify** (`9a41dee2-b924-4161-a971-7fb35c053a4a`).
+
+In più limita i processi web a **2** (`dom.ipc.processCount`) e scarica le
+schede in background quando la RAM è bassa
+(`browser.tabs.unloadOnLowMemory`): meno memoria usata, a costo di un
+isolamento leggermente minore tra le schede.
+
+Entrambi i browser ricevono il preferito **YouTube 360p** (`https://youtube.it/`).
+In Chromium l'estensione locale imposta la qualità a 360p; in Firefox ESR viene
+installata la stessa estensione come XPI nella cartella `distribution`.
+
+**enhanced-h264ify** è l'addon per i video. Di default blocca **AV1**, **VP9** e
+**VP8** su YouTube: il sito serve così il flusso **H.264** (`avc1`), che quasi
+tutte le GPU degli ultimi 15 anni decodificano in hardware. I **60fps** restano
+attivi. Se il PC fatica ancora, apri l'icona dell'estensione e spunta
+**Block 60fps**. Verifica: tasto destro sul player YouTube → **Statistiche per
+nerd** → **Codecs** deve mostrare `avc1`, non `av01` o `vp09`. Se il browser è
+aperto durante l'installazione, chiudilo e riaprilo per applicare la policy.
+
+Flag: `--browser chromium|firefox|none`; restano validi `--chromium`,
+`--firefox`, `--no-chromium` e `--no-browser`. Con `--skip-apt` il browser
+non può essere installato, ma le estensioni vengono configurate se è già
+presente.
+
+Per YouTube è stato scelto **FreeTube**: client con interfaccia grafica,
+installato dal pacchetto ufficiale `.deb`. È l’unica app YouTube inclusa:
+niente SMTube o lettori WebKit obsoleti.
+
+Per Chromium e Firefox ESR vengono creati due collegamenti: uno normale e uno
+con suffisso **(cage)**, che usa lo stesso meccanismo a schermo intero. Se
+scegli entrambi i browser, l’installer installa e configura entrambi.
+
+Flag: `--freetube` / `--no-freetube`; `--both-browsers` per Chromium e
+Firefox ESR insieme.
+
+Firefox ESR arriva dal repository Debian e si aggiorna con
+`apt update && apt upgrade`; Noctalia usa il repository APT del progetto.
+Dopo un aggiornamento si aggiornano anche browser e shell.
+
+**qpdfview** è proposto come lettore PDF leggero, adatto ai PC vecchi:
+l'installer chiede se installarlo, non lo reinstalla se c'è già e non tocca le
+associazioni dei file. Flag: `--qpdfview` / `--no-qpdfview`; con `--skip-apt`
+la domanda non installa nulla.
+
+
+## Cage e FreeTube
+
+### AVVIA CAGE e tasti volume
+
+I tasti **volume su/giù/mute** vengono intercettati da `keyd` e funzionano
+anche dentro Cage.
+
+**Cos’è Cage e perché lo uso.** labwc è il desktop normale: barra, menu,
+finestre, sfondo. **Cage** invece è un compositore minimale che mostra **una
+sola applicazione a tutto schermo**, senza barra, senza menu e senza desktop.
+Quando si avvia un’app in Cage, labwc viene **chiuso davvero** (non è una
+finestra a schermo intero dentro labwc): restano in memoria solo Cage e l’app.
+Ho scelto Cage per i PC vecchi e i Chromebook con poca RAM: un video o un
+browser occupano quasi tutta la memoria disponibile, quindi Cage toglie di
+mezzo tutto il resto. Alla chiusura dell’app, labwc riparte da solo. Poiché
+labwc viene chiuso, **salva i documenti prima**: le modifiche non salvate
+vanno perse.
+
+Progetti: **Cage** — <https://github.com/cage-kiosk/cage> · **labwc** —
+<https://github.com/labwc/labwc> e <https://labwc.github.io/>.
+
+Nel menu **TOOL reverseloop** la voce **AVVIA CAGE** chiude labwc e apre una
+console dentro Cage: da lì si avviano direttamente:
+
+<details>
+<summary>Comandi per avviare app in Cage</summary>
+
+```
+chromium
+firefox-esr
+labwc-freetube-cage    # FreeTube con pulsante X o Ctrl+Shift+Q
+```
+
+</details>
+
+Con i collegamenti **(cage)** labwc viene chiuso, l’app parte in Cage e, alla
+chiusura, labwc riparte automaticamente. Dopo un aggiornamento dello script
+serve **un logout/login una volta** per caricare il nuovo wrapper di sessione;
+fino ad allora Cage usa il fallback annidato. La voce **FreeTube (cage)** chiede conferma prima
+di chiudere labwc. Se lanci `cage` manualmente da una console, invece, resti
+nella shell: usa `labwc-return` o `Ctrl+Alt+F1`.
+
+Nella console di **AVVIA CAGE**, digitare `exit` chiude **definitivamente**
+Cage e tutte le app rimaste, esattamente come la X di FreeTube: il wrapper di
+sessione termina l’albero di processi e labwc riparte. Non serve più
+`labwc-return` per questo caso. Salva i documenti aperti prima di uscire.
+
+![Cage pura con shell nera](preview/cage-black.png)
+
+**Batteria in Cage (Ctrl+Alt+B).** Le app avviate in Cage — dal menu, dai
+collegamenti *(cage)* o a mano con `labwc-cage` — passano da `labwc-cage-app`.
+In Cage non esiste layer-shell e c'è un solo client, quindi il HUD viene
+disegnato **dentro l'app** (`labwc-cage-hud`): Chromium, Chrome, Brave, Edge,
+Vivaldi, Opera e FreeTube usano il **DevTools locale** su `127.0.0.1`;
+**Firefox** usa il suo **WebDriver BiDi** (`--remote-debugging-port`).
+Il riquadro è **visibile all'avvio** in basso a sinistra, con batteria,
+percentuale e la combinazione accanto: `clicca o Ctrl+Alt+B per nascondere`
+(verde, ambra sotto il 35%, rossa sotto il 15%; "in carica" se collegato;
+"AC" senza batteria). Un **clic sul riquadro** lo ritrae verso sinistra con
+un'animazione e lascia a vista una **linguetta** sottile; un clic sulla
+linguetta lo riapre. Per tastiera **Ctrl+Alt+B** (e `Ctrl+.` come alias); dove
+Alt+lettera apre i menu (Firefox) vale **Ctrl+Shift+.** (Ctrl+>).
+
+**Addon batteria (Firefox e Chromium).** L'installer aggiunge anche un addon
+(`addons/battery-hud`) che disegna lo stesso HUD **dentro ogni pagina**,
+indipendente dal DevTools: mostra percentuale, stato di carica e **durata
+stimata** (`≈ 3h 20m`, oppure `≈ 1h 10m al pieno` in carica), calcolata dal
+native host `battery-native-host` leggendo `/sys/class/power_supply`.
+- Firefox: XPI di distribuzione in `/usr/lib/firefox-esr/browser/extensions`,
+  con pref di sistema che consente l'addon non firmato (ESR).
+- Chromium/Chrome: estensione in `/usr/share/labwc-q4os/battery-hud/chromium`,
+  caricata da `labwc-cage-app` con `--load-extension`.
+- Native messaging dichiarato in `/usr/lib/mozilla/native-messaging-hosts` e
+  `/etc/chromium|/etc/opt/chrome/native-messaging-hosts`.
+Se l'addon è attivo, il HUD iniettato da `labwc-cage-hud` non viene duplicato
+(marcatore `data-lbqc-ext`). Stesso clic/linguetta/Ctrl+Alt+B. Il HUD compare
+anche sulla **nuova scheda** (pagina interna dell'addon) e lo stato "chiuso"
+viene ricordato: se lo nascondi, resta nascosto anche aprendo altre pagine e
+schede.
+
+**Mouse in Cage.** Cage su DRM (accesso diretto alla scheda video) legge
+direttamente mouse e tastiera: serve il backend `libinput` accanto a `drm` (`WLR_BACKENDS=drm,libinput`) e l’utente nel
+gruppo `input`. L’installer aggiunge il gruppo quando installa Cage e usa il
+cursore software. Serve un logout/login una volta dopo l’aggiornamento; senza
+uno dei due requisiti le app in Cage non ricevono il puntatore, anche se Cage
+si avvia.
+
+**Touchpad.** Tap a due dita invia il **tasto destro**. Il click fisico usa
+le aree del touchpad: **in basso a sinistra = sinistro**, **in basso a destra
+= destro** (`tapButtonMap lrm`, `clickMethod buttonAreas`); vale anche per il
+touchpad “Elan Touchpad” dei Chromebook. È configurato in `rc.xml` e si
+applica con `labwc --reconfigure` o al login.
+
+**Touchscreen.** Un dito è il click sinistro nativo. **Due dita = tasto
+destro**, **tre dita = Esc**: serve a uscire dallo schermo intero di FreeTube
+o del browser, sia in labwc sia in Cage, senza tastiera. Funziona tramite
+`labwc-touch-tap` e `/dev/uinput` (un dispositivo virtuale; l’installer dà
+accesso al gruppo `input`).
+
+**Tornare a labwc dopo Cage.** Se lanci `cage` manualmente dalla console, il
+wrapper mostra le istruzioni prima e dopo l'app. Dalla console non lanciare
+`labwc`: il compositore è ancora attivo e il DRM risulta occupato. Usa:
+
+<details>
+<summary>Torna a labwc</summary>
 
 ```bash
-./install.sh --keyboard it
-./install.sh --keyboard it,us
+labwc-return
 ```
 
-Vengono configurati:
+</details>
 
-- `~/.config/labwc/environment` → `XKB_DEFAULT_LAYOUT=it` (e opzioni di switch);
-- `/etc/default/keyboard` e `localectl` → layout del login/console (TDM, SDDM, TTY).
+Nella console di **AVVIA CAGE** basta invece `exit`: Cage e le app rimaste
+vengono chiusi e labwc riparte da solo, come con la X di FreeTube.
 
-Per modificare solo labwc:
+In alternativa `Ctrl+Alt+F1` riporta al VT di labwc. `labwc-return` rileva il VT
+della sessione attiva e ci ritorna; se labwc non è più attivo, riavvia SDDM.
 
-```text
-~/.config/labwc/environment
-  XKB_DEFAULT_LAYOUT=it
-  # XKB_DEFAULT_OPTIONS=grp:alt_shift_toggle   # solo per it,us
-```
+**Perché al ritorno non chiede la password.** Cage chiude **labwc**, non la
+sessione di login. SDDM resta fuori e il wrapper riavvia labwc nella stessa
+sessione: non c’è stato un logout, quindi non c’è login da rifare. Restano
+attivi solo i servizi della sessione utente (systemd, PipeWire, portali,
+keyring), necessari alle app in Cage; labwc, Noctalia, Waybar, Mako, swaybg,
+Xwayland e il controllo aggiornamenti vengono terminati. Per avere il login
+serve un logout vero dalla sessione.
 
-Poi `Super+Shift+R` o `labwc --reconfigure`. Per il login:
+### FreeTube e Cage
 
-```bash
-sudo localectl set-keyboard-layout it
-# oppure
-sudo dpkg-reconfigure keyboard-configuration
-```
+![FreeTube in Cage con HUD batteria](preview/freetube-cage-battery.png)
 
----
+FreeTube viene installato dal **repository APT dedicato** (GHaaAPT) o dal
+pacchetto ufficiale GitHub: circa **100 MB**, niente Flatpak/Flathub. Se
+FreeTube è già installato **non viene reinstallato**: l’installer confronta la
+versione del PC con quella del repo e aggiorna solo se quella del PC è più
+vecchia (nessun downgrade). Per evitare il loop **SABR** (un problema del sistema di streaming di YouTube,
+che mostra “reloading player according to SABR request”), l’installer usa **FreeTube 0.23.15**, ultima versione senza SABR: verifica lo
+SHA-256 e la blocca con `apt-mark hold`, quindi `apt upgrade` non la sostituisce
+e il controllo aggiornamenti interno è disattivato. Per provare l’ultima
+versione: `FREETUBE_PIN=latest ./install.sh` (può avere il bug SABR).
+L’installer chiede se installarlo e crea **due** collegamenti, come per i browser:
+**FreeTube** apre FreeTube in labwc con la normale X della finestra;
+**FreeTube (cage)** chiede conferma (avvisa che labwc verrà chiuso e che i
+file non salvati andranno persi), avvia FreeTube a schermo intero in Cage e
+mostra una **X in alto a destra** per chiuderlo; alla chiusura labwc riparte
+automaticamente. La X resta sempre in primo piano, anche durante la
+riproduzione a schermo intero, sopra i menu e i dialoghi. In alternativa
+funzionano **Ctrl+Shift+Q** e **Alt+F4**. La chiusura non dipende dalla
+finestra di FreeTube: se l’app finisce nel tray o si blocca sulla chiusura,
+il wrapper termina comunque il processo (prima `SIGTERM`, poi `SIGKILL`) e
+labwc riparte. Se anche la pagina fosse completamente bloccata, usa
+`Ctrl+Alt+F2` e da console `pkill -TERM -f freetube` (oppure riavvia). La
+qualità video predefinita è **360p** in entrambe le modalità.
+
+> ### Trasparenza: FreeTube è software di terze parti
+>
+> **FreeTube è un software libero/open source di terze parti**, sviluppato dal
+> progetto FreeTube. **Non è un prodotto di Google o YouTube**, non è
+> affiliato né approvato da Google/YouTube e non è un prodotto di
+> reverseloop-dev o di labwc-q4os.
+>
+> labwc-q4os si limita a **installarlo e integrarlo** con Cage e con il
+> pulsante di chiusura: non ne controlliamo il codice, non ne siamo
+> responsabili e non forniamo garanzie sul suo funzionamento o sui contenuti
+> visualizzati.
+>
+> - Sito ufficiale: <https://freetubeapp.io/>
+> - Codice e progetto: <https://github.com/FreeTubeApp/FreeTube>
+> - Licenza del progetto FreeTube: vedere il repository ufficiale.
+
+## Touchscreen
+
+Durante l'installazione lo script chiede se il PC ha un touchscreen; il
+default è **sì** quando `labwc-touchscreen` trova un device con
+`INPUT_PROP_DIRECT`. `--touch` / `--no-touch` saltano la domanda.
+
+Con il touchscreen attivo l'installer:
+
+- installa `wvkbd`, `lisgd`, `libinput-tools`, `wlr-randr`;
+- aggiunge l'utente al gruppo `input` (serve un nuovo login per i gesti);
+- scrive `~/.config/labwc/touchscreen.enabled`;
+- imposta in `environment`: `QT_SCALE_FACTOR=1.25`, `GDK_SCALE=1`,
+  `MOZ_USE_XINPUT2=1`;
+- porta a 13 il font di `rc.xml` e a 44 px i pulsanti del titolo nel tema;
+- all'avvio avvia `wvkbd-mobintl --hidden` e `lisgd`: **swipe dal bordo
+  inferiore verso l'alto** mostra/nasconde la tastiera con `SIGRTMIN`.
+
+Se `wvkbd` o `lisgd` non fossero disponibili nei repository, l'installer
+avvisa e il resto della sessione resta invariato.
 
 ## Risparmio energetico (TLP)
 
@@ -1158,12 +1134,17 @@ labwc è chiuso, e non viene fermato dal cambio di sessione.
 
 Controllo rapido:
 
+<details>
+<summary>Controlla TLP</summary>
+
 ```bash
 systemctl is-active tlp
 sudo tlp-stat -s     # stato, modalità battery/AC
 sudo tlp-stat -b     # batteria e soglie di ricarica
 sudo tlp-stat -p     # CPU, governor, EPP
 ```
+
+</details>
 
 Se un altro gestore energetico è installato, TLP non viene toccato: due
 gestori insieme si sovrascriverebbero a vicenda.
@@ -1187,11 +1168,16 @@ sessione. L'attivazione abilita anche zram all'avvio.
 
 Da terminale:
 
+<details>
+<summary>Comandi ZRAM</summary>
+
 ```bash
 labwc-zram --status
 labwc-zram --enable
 labwc-zram --disable
 ```
+
+</details>
 
 Configurazione: `/etc/default/zramswap` (`ALGO=zstd`, `PERCENT=50`,
 `PRIORITY=100`). L'installer scrive sempre questa configurazione, anche se
@@ -1202,6 +1188,143 @@ scegli di non attivare subito zram.
 > Nota: il pannello è stato verificato in ambiente Debian 13 con Python
 > PyGObject/GTK3. Se GTK non è disponibile, `labwc-zram --status` resta
 > utilizzabile e l'installer segnala la dipendenza mancante.
+
+---
+
+## Login e tastiera
+
+Se il sistema usa **TDM**, l'installer propone di passare a **SDDM** (default
+sì; `--keep-tdm` per restare su TDM). Con SDDM vengono installate **tre
+schermate di login complete**, ognuna con layout e stile diversi:
+
+| Tema | Colore | Layout |
+|---|---|---|
+| **Aurora Card** | blu | card di vetro centrale, aurora animata, griglia di punti |
+| **Split Studio** | rosso tenue | pannello laterale con orologio grande, form a destra, spigoli netti |
+| **Bottom Dock** | verde salvia | barra orizzontale in basso, alone radiale, form compatto |
+
+Tutte hanno selettore **utente** e **sessione** (Trinity/TDE e Labwc), campo
+password, orologio e data in italiano, pulsanti Spegni/Riavvia/Sospendi e
+l'indicazione **Tastiera: IT**. La sessione **Labwc è preselezionata**.
+
+| Aurora Card (blu) | Split Studio (rosso) | Bottom Dock (verde) |
+|---|---|---|
+| ![Aurora Card](preview/login-aurora-card.png) | ![Split Studio](preview/login-split-studio.png) | ![Bottom Dock](preview/login-bottom-dock.png) |
+
+**Sincronizzazione con lo sfondo.** Nelle Preferenze c'è lo switch *Login con
+gli stessi colori dello sfondo*: quando è attivo, cambiare tema desktop
+(blu/rosso/verde) aggiorna automaticamente anche il login. Lo switch si trova
+nello stesso pannello del cambio sfondo. Per scegliere una schermata diversa
+dal tema, usa l'app **Schermata di login** (menu del tasto destro):
+
+<details>
+<summary>Comandi di Schermata di login</summary>
+
+```bash
+labwc-login-theme              # grafica: tre anteprime + switch
+labwc-login-theme --show       # stato in JSON
+labwc-login-theme --apply muted-crimson
+```
+
+</details>
+
+L'applicazione al login richiede la password di root una sola volta
+(`pkexec`); il cambio diventa effettivo al login successivo.
+
+Al centro dello sfondo, dietro le card, il **logo reverseloop-dev** compare
+**una sola volta, grande e centrato**, con **2 cm di margine a sinistra e a
+destra**: monocromatico, tinto con il colore del tema (blu `#3b82f6`,
+rosso `#c0565b`, verde `#4d9375`) e molto trasparente, come prima. Il PNG si
+genera in `/usr/share/labwc-q4os/login-themes/<tema>/logo-pattern.png` con
+`scripts/generate-login-logo.py` (Pillow, stessa maschera di luminanza degli
+sfondi, seed fisso per tema: il risultato è sempre identico).
+
+![App Schermata di login](preview/login-theme-gui.png)
+
+### Se il login era Plasma o Breeze
+
+Se SDDM era configurato dal desktop **Plasma** (tema Breeze o greeter Wayland),
+l'installer lo rileva e scrive `/etc/sddm.conf.d/zz-labwc-q4os.conf`: essendo
+l'ultimo drop-in, prevale sui file di Plasma e forza tema `labwc-q4os`,
+`DisplayServer=x11` e sessione `labwc.desktop`.
+
+La sessione Labwc usa anche un piccolo wrapper
+`/usr/local/libexec/labwc-q4os/labwc-session`: imposta `HOME` e le variabili
+XDG corrette, ripara la configurazione se manca (`labwc-doctor --fix`) e scrive
+l'esito in `~/.local/state/labwc-q4os/session.log`. Il watchdog avvia Waybar o
+Noctalia se non sono attive, senza ricaricare il desktop a ogni login: la
+ricarica automatica con popup è stata rimossa perché superflua. Se serve,
+**Ricarica menu e desktop** resta disponibile dal menu e con `Super+Shift+R`.
+
+Se dopo l'installazione il login mostra ancora Plasma:
+
+<details>
+<summary>Riavvia SDDM e controlla i file</summary>
+
+```bash
+sudo systemctl restart sddm
+# controllo dei file:
+grep -R "Current=" /etc/sddm.conf /etc/sddm.conf.d 2>/dev/null
+cat /usr/share/wayland-sessions/labwc.desktop
+```
+
+</details>
+
+Se scegli di mantenere TDM, il tema SDDM viene comunque installato ma non
+usato: TDM non supporta le sessioni Wayland. In quel caso avvia
+`labwc` da TTY o reinstalla con `./install.sh --sddm`.
+
+### Tastiera italiana e layout di login
+
+La tastiera del login è **IT** per impostazione predefinita. L'installer usa
+`localectl`, `/etc/default/keyboard` e un fallback in
+`/etc/X11/xorg.conf.d/00-keyboard.conf` per SDDM (X11); labwc usa
+`XKB_DEFAULT_LAYOUT=it`.
+
+Durante l'installazione viene rilevato il layout del sistema e della lingua:
+con locale italiano il default è **`it`**, ma si può scegliere anche `us` o
+`it,us` (Alt+Shift per passare da uno all'altro).
+
+<details>
+<summary>Comandi per il layout di login</summary>
+
+```bash
+./install.sh --keyboard it
+./install.sh --keyboard it,us
+```
+
+</details>
+
+Vengono configurati:
+
+- `~/.config/labwc/environment` → `XKB_DEFAULT_LAYOUT=it` (e opzioni di switch);
+- `/etc/default/keyboard` e `localectl` → layout del login/console (TDM, SDDM, TTY).
+
+Per modificare solo labwc:
+
+<details>
+<summary>Modifica solo labwc</summary>
+
+```text
+~/.config/labwc/environment
+  XKB_DEFAULT_LAYOUT=it
+  # XKB_DEFAULT_OPTIONS=grp:alt_shift_toggle   # solo per it,us
+```
+
+</details>
+
+Poi `Super+Shift+R` o `labwc --reconfigure`. Per il login:
+
+<details>
+<summary>Layout del login e della console</summary>
+
+```bash
+sudo localectl set-keyboard-layout it
+# oppure
+sudo dpkg-reconfigure keyboard-configuration
+```
+
+</details>
 
 ---
 
@@ -1218,12 +1341,18 @@ installata/disponibile che **si chiude da solo dopo 15 secondi**. Sotto il
 testo ci sono tre pulsanti:
 
 - **Chiudi** → chiude subito il popup senza fare nulla;
-- **Copia stringa shell** → copia negli appunti:
-  ```bash
-  curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 https://raw.githubusercontent.com/reverseloop-dev/labwc-q4os/main/bootstrap.sh | bash
-  ```
+- **Copia stringa shell** → copia negli appunti il comando bootstrap;
 - **Apri app per aggiornare** → apre il pannello (`labwc-update-gui`) e avvia
   il terminale con il comando di aggiornamento.
+
+<details>
+<summary>Comando bootstrap copiato dal popup</summary>
+
+```bash
+curl -fsSL --proto '=https' --proto-redir '=https' --tlsv1.2 https://raw.githubusercontent.com/reverseloop-dev/labwc-q4os/main/bootstrap.sh | bash
+```
+
+</details>
 
 L'aggiornamento è **interattivo**: `labwc-update-run` apre Terminator (o foot,
 x-terminal-emulator, konsole) ed esegue subito
@@ -1261,6 +1390,9 @@ tasto destro → **TOOL reverseloop → Controlli aggiornamenti script labwc-q4o
 
 Da terminale:
 
+<details>
+<summary>Comandi di update-check</summary>
+
 ```bash
 labwc-update-check --status
 labwc-update-check --once
@@ -1269,7 +1401,12 @@ labwc-update-check --disable   # disattivazione utente, senza password
 labwc-update-check --set-interval 21600
 ```
 
+</details>
+
 Lo stato è salvato in:
+
+<details>
+<summary>File di stato degli aggiornamenti</summary>
 
 ```text
 /etc/labwc-q4os/update-check.enabled        # flag root
@@ -1277,6 +1414,8 @@ Lo stato è salvato in:
 ~/.config/labwc/update-check.interval       # intervallo in secondi
 ~/.local/state/labwc-q4os/update-status.json
 ```
+
+</details>
 
 ---
 
@@ -1298,9 +1437,14 @@ riempie il disco.
 **Ripristino, dall'ultimo backup.** È la **prima domanda** dell'installer e
 il default è **No**:
 
+<details>
+<summary>Prompt di ripristino</summary>
+
 ```text
 Ripristinare la configurazione dall'ultimo backup? [s/N]   -> No
 ```
+
+</details>
 
 ![La domanda di ripristino nell'installer](preview/backup-prompt.png)
 
@@ -1336,11 +1480,16 @@ vanno perse.
 
 Controlli automatici e riparazione:
 
+<details>
+<summary>Comandi di Labwc Doctor</summary>
+
 ```bash
 labwc-doctor
 labwc-doctor --fix
 labwc-doctor --fix-system
 ```
+
+</details>
 
 ![Labwc Doctor](preview/doctor.png)
 
@@ -1365,135 +1514,31 @@ ripara desktop**.
 
 ---
 
-## Waybar
+## Aiuto integrato
 
-![Desktop completo con Waybar](preview/desktop-waybar-blue.png)
+`Super + Shift + H`, doppio clic sinistro sul desktop, oppure tasto destro →
+**Aiuto, scorciatoie e sistema**, apre una guida italiana con:
 
-Moduli attivi:
+- tutti i tasti rapidi;
+- uso di Fuzzel e modalità `--dmenu`;
+- percorso e scopo di ogni file di configurazione;
+- esempi per modificare `rc.xml`, `style.css`, `fuzzel.ini`, `mako/config`,
+  `autostart` e `environment`;
+- comandi di ricarica e troubleshooting;
+- gestione screenshot e cronologia appunti;
+- versione script, data di installazione, versioni delle app, tema, sessione
+  e link al repository.
 
-| Modulo | Interazione |
-|---|---|
-| Launcher icona menu | Click: Fuzzel · tasto destro: App nel menu Labwc |
-| Taskbar | Click: attiva · centrale: chiude · destro: fullscreen |
-| Orologio | Click: calendario · tooltip: mese |
-| Tray | Applicazioni di sistema |
-| Audio | Click: `pavucontrol` |
-| Rete | Click: `nm-connection-editor` |
-| Batteria | Dettagli con `upower` (se presente) |
-| CPU / RAM | Utilizzo in tempo reale |
-| icona sessione | Click: menu sessione · destro: swaylock |
+Il file sorgente è `~/.config/labwc/help.txt`.
 
-La posizione della barra (alto o basso) si sceglie da **Preferenze della
-scrivania Labwc** ed è salvata in `~/.config/labwc/bar-position`: vale sia per
-Waybar sia per Noctalia. Il **default è alto**; la scelta viene scritta anche
-nella configurazione Noctalia (`99-labwc-q4os.toml`) e applicata via IPC con
-retry. Passando da Noctalia a Waybar lo sfondo viene avviato e verificato prima
-di fermare Noctalia, quindi non resta lo schermo nero; Waybar riprova una volta
-se il primo avvio fallisce.
-
-Il modulo workspace sperimentale (`wlr/workspaces`) non è incluso nel pacchetto
-Waybar di Debian. La barra usa quindi la **taskbar** con le finestre aperte; per
-cambiare desktop usa `Super + 1…4` (o la rotellina sul desktop).
-
-File:
-
-```text
-~/.config/waybar/config.jsonc
-~/.config/waybar/style.css
-```
-
-Dopo una modifica: `Super + Shift + R`.
-
-### Indicatore batteria in basso
-
-Oltre al modulo batteria della Waybar, la scrivania mostra un piccolo
-**indicatore in basso**: corpo della batteria che si riempie in base alla
-percentuale, percentuale esatta e contorno con effetto **neon** nei colori del
-tema. È trasparente, non ruba il focus e si posiziona a **sinistra**, **centro**
-o **destra** (default: sinistra); su PC senza batteria non compare.
-
-Si configura da **Preferenze della scrivania Labwc**, con il cambio applicato
-subito:
-
-- posizione: Sinistra / Centro / Destra;
-- **Percentuale**: on/off (resta il disegno della batteria);
-- **Icona**: on/off per mostrare o nascondere l'intero indicatore (icona e
-  percentuale insieme), con `show_indicator` nel file di configurazione.
-
-| Sinistra | Centro | Destra |
-|---|---|---|
-| ![Indicatore a sinistra](preview/battery-red-left.png) | ![Indicatore al centro](preview/battery-blue-center.png) | ![Indicatore a destra](preview/battery-green-right.png) |
-
-File: `~/.config/labwc/battery-indicator.conf`.
-
----
-
-## Fuzzel
-
-File: `~/.config/fuzzel/fuzzel.ini`.
-
-- icone abilitate;
-- font Inter con fallback;
-- bordo arrotondato, overlay centrato;
-- colori del tema attivo.
-
-Uso da terminale:
-
-```bash
-fuzzel
-printf 'Voce 1\nVoce 2\n' | fuzzel --dmenu
-scelta="$(printf 'Si\nNo\n' | fuzzel --dmenu --prompt='Confermi? ')"
-```
-
-### Aggiungere o togliere un link in Fuzzel
-
-Fuzzel mostra i link come normali applicazioni `.desktop`. L'app **App in
-Fuzzel** (`labwc-fuzzel-apps`, tasto destro → *TOOL reverseloop → App in Fuzzel*)
-fa tutto dalla grafica: nome, comando con selettore file, commento e **scelta
-dell'icona** dal set installato o da un PNG/SVG.
-
-![App in Fuzzel](preview/fuzzel-apps.png)
-
-La rimozione è limitata alle voci create dall'utente in
-`~/.local/share/applications`: le applicazioni di sistema in
-`/usr/share/applications` non vengono mai toccate. Se una voce utente copre
-un'app di sistema, l'app avvisa che rimuovendola ricompare quella di sistema.
-
-Da terminale:
-
-```bash
-labwc-fuzzel-apps --list
-labwc-fuzzel-apps --add "Mio link" --exec "xdg-open https://example.com" \
-    --icon web-browser --comment "Sito preferito"
-labwc-fuzzel-apps --remove mio-link.desktop
-```
-
-Aggiunta manuale, se preferisci:
-
-```ini
-# ~/.local/share/applications/mio-link.desktop
-[Desktop Entry]
-Type=Application
-Name=Mio link
-Comment=Sito web preferito
-Exec=xdg-open https://example.com
-Icon=web-browser
-Terminal=false
-Categories=Network;
-```
-
-```bash
-update-desktop-database ~/.local/share/applications
-```
-
-Il link appare in Fuzzel e nella categoria **Internet** del menu desktop.
+![Guida integrata di labwc](preview/help.png)
 
 ---
 
 ## Struttura del repository
 
 <details>
-<summary>Mostra i dettagli tecnici</summary>
+<summary>Struttura del repository</summary>
 
 
 ```text
@@ -1576,7 +1621,7 @@ labwc-q4os/
 ## File installati
 
 <details>
-<summary>Mostra i dettagli tecnici</summary>
+<summary>File installati</summary>
 
 
 Configurazione utente:
@@ -1642,7 +1687,7 @@ Sistema (con `sudo`):
 ## Verifica e sviluppo
 
 <details>
-<summary>Mostra i dettagli tecnici</summary>
+<summary>Comandi di verifica</summary>
 
 
 Controlli statici e smoke test in una HOME temporanea (non toccano la tua
@@ -1670,7 +1715,7 @@ Lo script verifica:
 ## Troubleshooting
 
 <details>
-<summary>Mostra i dettagli tecnici</summary>
+<summary>Guida al troubleshooting</summary>
 
 
 **Prima di tutto: esegui la diagnostica**
@@ -1775,10 +1820,6 @@ sudo systemctl disable --now zramswap.service
 
 ## Sicurezza e comportamento
 
-<details>
-<summary>Mostra i dettagli tecnici</summary>
-
-
 - Lo script **non** viene eseguito come root; usa `sudo` solo per `apt`,
   `/usr/share/wayland-sessions` e i file in `/etc`.
 - Non modifica il display manager, la sessione predefinita o i driver. Il menu
@@ -1790,7 +1831,8 @@ sudo systemctl disable --now zramswap.service
 - Le app nel menu vengono filtrate in base a `NoDisplay`, `Hidden`, `TryExec`,
   esistenza dell'eseguibile e duplicati (stesso programma).
 
-</details>
+<details>
+<summary>Verifica di integrità e comandi</summary>
 
 ### Verifica di integrità del codice
 
@@ -1838,6 +1880,8 @@ Firme GPG/minisign delle release sono il passo successivo consigliato per
 un'autenticità vera.
 
 ---
+
+</details>
 
 ## Da MentisOS a labwc-q4os
 
