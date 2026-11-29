@@ -59,18 +59,20 @@ senza escludere nessuno.</em></h3>
 Plasma: aggiunge una sessione **labwc** selezionabile al login. Puoi tenere
 tutto e scegliere ogni volta l'ambiente che preferisci.
 
-- **Trinity** è la sessione classica di Q4OS: barra, menu Start e disposizione
-  simile a Windows. È la scelta giusta se arrivi da Windows, se ti trovi meglio
-  con un'interfaccia tradizionale o se vuoi restare fedele al desktop Q4OS.
-  L'installer può aggiungere **LookSwitcher** (solo per Trinity) per cambiarne
-  i temi in un clic e scaricare **XPq4** per il look Windows.
-- **Labwc** è la sessione Wayland di questo progetto: compositor minimale,
-  **massima reattività**, poche distrazioni e consumo ridotto di CPU, RAM e
-  GPU. È pensata per chi vuole un desktop moderno ed essenziale, soprattutto su
-  PC vecchi o poco potenti.
-- **Plasma** resta disponibile per chi preferisce l'ambiente KDE completo.
-  Richiede però molta più RAM e spazio su disco: è **sconsigliato** su PC
-  datati o con poca memoria (RAM) o poco spazio di archiviazione.
+- 🚦🟠 <span style="color:#f97316">**Trinity** è la sessione classica di Q4OS:
+  barra, menu Start e disposizione simile a Windows. È la scelta giusta se
+  arrivi da Windows, se ti trovi meglio con un'interfaccia tradizionale o se
+  vuoi restare fedele al desktop Q4OS. L'installer può aggiungere
+  **LookSwitcher** (solo per Trinity) per cambiarne i temi in un clic e
+  scaricare **XPq4** per il look Windows.</span>
+- 🚦🟢 <span style="color:#22c55e">**Labwc** è la sessione Wayland di questo
+  progetto: compositor minimale, **massima reattività**, poche distrazioni e
+  consumo ridotto di CPU, RAM e GPU. È pensata per chi vuole un desktop moderno
+  ed essenziale, soprattutto su PC vecchi o poco potenti.</span>
+- 🚦🔴 <span style="color:#ef4444">**Plasma** resta disponibile per chi
+  preferisce l'ambiente KDE completo. Richiede però molta più RAM e spazio su
+  disco: è **sconsigliato** su PC datati o con poca memoria (RAM) o poco spazio
+  di archiviazione.</span>
 
 In breve: **Trinity per la familiarità di Windows, Labwc per la reattività e
 un ambiente sobrio.**
