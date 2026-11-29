@@ -1970,7 +1970,7 @@ chiave, quindi ogni voce è contata una sola volta).
 | Interventi su documentazione | **9** |
 | Altro / note tecniche e manutenzione | **27** |
 | Script nel repository | **59** |
-| File nel repository (esclusi `.specify/` e `.opencode/`) | **149** |
+| File nel repository (esclusi `.specify/`) | **149** |
 | Righe di script (Bash e Python) | **18.146** |
 | Temi inclusi | **3** |
 
