@@ -1326,6 +1326,7 @@ CORE_PKGS=(
     fonts-font-awesome
     fonts-jetbrains-mono
     fonts-inter
+    fonts-liberation
     fonts-noto-core
     fonts-noto-color-emoji
     adwaita-icon-theme

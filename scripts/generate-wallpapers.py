@@ -258,6 +258,26 @@ def find_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
         return ImageFont.load_default()
 
 
+def find_italic_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = [
+        "/usr/share/fonts/truetype/inter/Inter-Italic.ttf",
+        "/usr/share/fonts/opentype/inter/Inter-Italic.otf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans-Oblique.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf",
+        "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Italic.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Italic.ttf",
+        "/usr/share/fonts/google-noto-vf/NotoSans-Italic[wght].ttf",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+    return find_font(size)
+
+
 def text_width(draw: ImageDraw.ImageDraw, text: str, font, spacing: int) -> int:
     total = 0
     for ch in text:
@@ -357,10 +377,25 @@ def add_center_logo(
     rgb = hex_rgb(theme["logo_tint"])
     logo = Image.new("RGBA", (target_w, target_h), (*rgb, 0))
     # semitrasparenza: il logo resta leggibile ma non ruba la scena
-    logo.putalpha(mask.point(lambda v: int(v * 0.13)))
-    canvas.alpha_composite(
-        logo, ((width - target_w) // 2, (height - target_h) // 2)
-    )
+    logo.putalpha(mask.point(lambda v: int(v * 0.17)))
+
+    wordmark = "labwc-q4os rebirth"
+    word_font = find_italic_font(max(18, width // 80))
+    overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    box = draw.textbbox((0, 0), wordmark, font=word_font)
+    word_w = box[2] - box[0]
+    word_h = box[3] - box[1]
+    gap = max(10, int(target_h * 0.16))
+    total_h = target_h + gap + word_h
+    logo_y = (height - total_h) // 2
+    logo_x = (width - target_w) // 2
+    text_x = (width - word_w) // 2 - box[0]
+    text_y = logo_y + target_h + gap - box[1]
+
+    canvas.alpha_composite(logo, (logo_x, logo_y))
+    draw.text((text_x, text_y), wordmark, font=word_font, fill=(*rgb, 90))
+    canvas.alpha_composite(overlay)
 
 
 def render(theme_name: str, width: int, height: int, output: str) -> str:

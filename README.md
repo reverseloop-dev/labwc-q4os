@@ -6,7 +6,7 @@ in un’opportunità concreta per tutti,<br>
 senza escludere nessuno.</em></h3>
 </div>
 
-# labwc-q4os  
+# labwc-q4os *rebirth*
 
 🇮🇹 **Italiano** · 🇬🇧 [Read this README in English](README.en.md)
 
@@ -468,6 +468,9 @@ labwc-generate-wallpapers
 </details>
 
 Le immagini finiscono in `~/.local/share/labwc-q4os/wallpapers/`.
+
+Al centro degli sfondi ci sono il logo **reverseloop-dev** e, sotto, la scritta
+in corsivo **labwc-q4os rebirth**, tono su tono con il tema.
 
 | Nordic Cobalt | Muted Crimson | Sage Emerald |
 |---|---|---|
@@ -1205,8 +1208,9 @@ L'applicazione al login richiede la password di root una sola volta
 Al centro dello sfondo, dietro le card, il **logo reverseloop-dev** compare
 **una sola volta, grande e centrato**, con **2 cm di margine a sinistra e a
 destra**: monocromatico, tinto con il colore del tema (blu `#3b82f6`,
-rosso `#c0565b`, verde `#4d9375`) e molto trasparente, come prima. Il PNG si
-genera in `/usr/share/labwc-q4os/login-themes/<tema>/logo-pattern.png` con
+rosso `#c0565b`, verde `#4d9375`) e molto trasparente. Sotto il logo compare
+la scritta in corsivo **labwc-q4os rebirth**. Il PNG si genera in
+`/usr/share/labwc-q4os/login-themes/<tema>/logo-pattern.png` con
 `scripts/generate-login-logo.py` (Pillow, stessa maschera di luminanza degli
 sfondi, seed fisso per tema: il risultato è sempre identico).
 
