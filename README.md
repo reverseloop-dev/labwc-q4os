@@ -429,13 +429,6 @@ labwc-generate-wallpapers
 
 Le immagini finiscono in `~/.local/share/labwc-q4os/wallpapers/`.
 
-### Logo al centro degli sfondi
-
-I tre sfondi integrano il logo **reverseloop-dev** al centro, semitrasparente
-e **tono su tono** con il colore dello sfondo. Il logo è nel generatore
-(`scripts/generate-wallpapers.py`) e viene ritinto per ogni tema; i file sono
-in `configs/wallpapers/`.
-
 | Nordic Cobalt | Muted Crimson | Sage Emerald |
 |---|---|---|
 | ![Logo centro Nordic Cobalt](preview/logo/nordic-cobalt.png) | ![Logo centro Muted Crimson](preview/logo/muted-crimson.png) | ![Logo centro Sage Emerald](preview/logo/sage-emerald.png) |
@@ -447,20 +440,6 @@ localmente e colorate con la palette attiva: blu per Nordic Cobalt, rosso
 spento per Muted Crimson, verde salvia per Sage Emerald. Non vengono scaricate
 da repository esterni, quindi non ci sono dubbi di licenza o link che possano
 rompersi.
-
-Il set copre terminale, file manager, browser, impostazioni, audio, rete,
-batteria, sessione, screenshot, monitor, tema, ricerca, cartelle, documenti,
-categorie, **cartella Home, Scrivania, Cestino**, dischi, azioni (indietro,
-avanti, aggiorna, copia, incolla, elimina) e tipi di file comuni. Viene
-applicato a:
-
-- icone GTK: **GSettings** `org.gnome.desktop.interface icon-theme=labwc-q4os`
-  (con `gtk-icon-theme-name` in `settings.ini` come fallback). Su Wayland
-  `settings.ini` da solo non basta: senza GSettings PCManFM resta su Adwaita;
-- taskbar di Waybar;
-- Fuzzel;
-- Mako;
-- finestre di ZRAM e App nel menu Labwc.
 
 Al cambio tema il symlink `~/.local/share/icons/labwc-q4os` punta al set del
 nuovo tema; Waybar viene riavviata. Se PCManFM era già aperto, chiudilo e
@@ -985,16 +964,15 @@ sessione termina l’albero di processi e labwc riparte. Non serve più
 
 ![Cage pura con shell nera](preview/cage-black.png)
 
-**Batteria in Cage (Ctrl+Alt+B).** Le app avviate in Cage — dal menu, dai
+**Stato della Batteria in Cage (Ctrl+Alt+B).** Le app avviate in Cage — dal menu, dai
 collegamenti *(cage)* o a mano con `labwc-cage` — passano da `labwc-cage-app`.
 In Cage non esiste layer-shell e c'è un solo client, quindi il HUD viene
 disegnato **dentro l'app** (`labwc-cage-hud`): Chromium, Chrome, Brave, Edge,
 Vivaldi, Opera e FreeTube usano il **DevTools locale** su `127.0.0.1`;
 **Firefox** usa il suo **WebDriver BiDi** (`--remote-debugging-port`).
 Il riquadro è **visibile all'avvio** in basso a sinistra, con batteria,
-percentuale e la combinazione accanto: `clicca o Ctrl+Alt+B per nascondere`
-(verde, ambra sotto il 35%, rossa sotto il 15%; "in carica" se collegato;
-"AC" senza batteria). Un **clic sul riquadro** lo ritrae verso sinistra con
+percentuale e la combinazione accanto: `clicca o Ctrl+Alt+B per nascondere`. 
+Un **clic sul riquadro** lo ritrae verso sinistra con
 un'animazione e lascia a vista una **linguetta** sottile; un clic sulla
 linguetta lo riapre. Per tastiera **Ctrl+Alt+B** (e `Ctrl+.` come alias); dove
 Alt+lettera apre i menu (Firefox) vale **Ctrl+Shift+.** (Ctrl+>).
@@ -1002,19 +980,7 @@ Alt+lettera apre i menu (Firefox) vale **Ctrl+Shift+.** (Ctrl+>).
 **Addon batteria (Firefox e Chromium).** L'installer aggiunge anche un addon
 (`addons/battery-hud`) che disegna lo stesso HUD **dentro ogni pagina**,
 indipendente dal DevTools: mostra percentuale, stato di carica e **durata
-stimata** (`≈ 3h 20m`, oppure `≈ 1h 10m al pieno` in carica), calcolata dal
-native host `battery-native-host` leggendo `/sys/class/power_supply`.
-- Firefox: XPI di distribuzione in `/usr/lib/firefox-esr/browser/extensions`,
-  con pref di sistema che consente l'addon non firmato (ESR).
-- Chromium/Chrome: estensione in `/usr/share/labwc-q4os/battery-hud/chromium`,
-  caricata da `labwc-cage-app` con `--load-extension`.
-- Native messaging dichiarato in `/usr/lib/mozilla/native-messaging-hosts` e
-  `/etc/chromium|/etc/opt/chrome/native-messaging-hosts`.
-Se l'addon è attivo, il HUD iniettato da `labwc-cage-hud` non viene duplicato
-(marcatore `data-lbqc-ext`). Stesso clic/linguetta/Ctrl+Alt+B. Il HUD compare
-anche sulla **nuova scheda** (pagina interna dell'addon) e lo stato "chiuso"
-viene ricordato: se lo nascondi, resta nascosto anche aprendo altre pagine e
-schede.
+stimata**
 
 **Mouse in Cage.** Cage su DRM (accesso diretto alla scheda video) legge
 direttamente mouse e tastiera: serve il backend `libinput` accanto a `drm` (`WLR_BACKENDS=drm,libinput`) e l’utente nel
@@ -1054,14 +1020,6 @@ vengono chiusi e labwc riparte da solo, come con la X di FreeTube.
 In alternativa `Ctrl+Alt+F1` riporta al VT di labwc. `labwc-return` rileva il VT
 della sessione attiva e ci ritorna; se labwc non è più attivo, riavvia SDDM.
 
-**Perché al ritorno non chiede la password.** Cage chiude **labwc**, non la
-sessione di login. SDDM resta fuori e il wrapper riavvia labwc nella stessa
-sessione: non c’è stato un logout, quindi non c’è login da rifare. Restano
-attivi solo i servizi della sessione utente (systemd, PipeWire, portali,
-keyring), necessari alle app in Cage; labwc, Noctalia, Waybar, Mako, swaybg,
-Xwayland e il controllo aggiornamenti vengono terminati. Per avere il login
-serve un logout vero dalla sessione.
-
 ### FreeTube e Cage
 
 ![FreeTube in Cage con HUD batteria](preview/freetube-cage-battery.png)
@@ -1070,11 +1028,8 @@ FreeTube viene installato dal **repository APT dedicato** (GHaaAPT) o dal
 pacchetto ufficiale GitHub: circa **100 MB**, niente Flatpak/Flathub. Se
 FreeTube è già installato **non viene reinstallato**: l’installer confronta la
 versione del PC con quella del repo e aggiorna solo se quella del PC è più
-vecchia (nessun downgrade). Per evitare il loop **SABR** (un problema del sistema di streaming di YouTube,
-che mostra “reloading player according to SABR request”), l’installer usa **FreeTube 0.23.15**, ultima versione senza SABR: verifica lo
-SHA-256 e la blocca con `apt-mark hold`, quindi `apt upgrade` non la sostituisce
-e il controllo aggiornamenti interno è disattivato. Per provare l’ultima
-versione: `FREETUBE_PIN=latest ./install.sh` (può avere il bug SABR).
+vecchia (nessun downgrade). 
+
 L’installer chiede se installarlo e crea **due** collegamenti, come per i browser:
 **FreeTube** apre FreeTube in labwc con la normale X della finestra;
 **FreeTube (cage)** chiede conferma (avvisa che labwc verrà chiuso e che i
@@ -1082,12 +1037,7 @@ file non salvati andranno persi), avvia FreeTube a schermo intero in Cage e
 mostra una **X in alto a destra** per chiuderlo; alla chiusura labwc riparte
 automaticamente. La X resta sempre in primo piano, anche durante la
 riproduzione a schermo intero, sopra i menu e i dialoghi. In alternativa
-funzionano **Ctrl+Shift+Q** e **Alt+F4**. La chiusura non dipende dalla
-finestra di FreeTube: se l’app finisce nel tray o si blocca sulla chiusura,
-il wrapper termina comunque il processo (prima `SIGTERM`, poi `SIGKILL`) e
-labwc riparte. Se anche la pagina fosse completamente bloccata, usa
-`Ctrl+Alt+F2` e da console `pkill -TERM -f freetube` (oppure riavvia). La
-qualità video predefinita è **360p** in entrambe le modalità.
+funzionano **Ctrl+Shift+Q** e **Alt+F4**. 
 
 > ### Trasparenza: FreeTube è software di terze parti
 >
@@ -1113,17 +1063,9 @@ default è **sì** quando `labwc-touchscreen` trova un device con
 
 Con il touchscreen attivo l'installer:
 
-- installa `wvkbd`, `lisgd`, `libinput-tools`, `wlr-randr`;
-- aggiunge l'utente al gruppo `input` (serve un nuovo login per i gesti);
-- scrive `~/.config/labwc/touchscreen.enabled`;
-- imposta in `environment`: `QT_SCALE_FACTOR=1.25`, `GDK_SCALE=1`,
-  `MOZ_USE_XINPUT2=1`;
-- porta a 13 il font di `rc.xml` e a 44 px i pulsanti del titolo nel tema;
 - all'avvio avvia `wvkbd-mobintl --hidden` e `lisgd`: **swipe dal bordo
   inferiore verso l'alto** mostra/nasconde la tastiera con `SIGRTMIN`.
 
-Se `wvkbd` o `lisgd` non fossero disponibili nei repository, l'installer
-avvisa e il resto della sessione resta invariato.
 
 ## Risparmio energetico (TLP)
 
@@ -1132,19 +1074,6 @@ L’installer installa e abilita **TLP** (`tlp`, `tlp-rdw`) sui portatili, se no
 TLP è un servizio **systemd di sistema**: resta attivo anche in **Cage**, dove
 labwc è chiuso, e non viene fermato dal cambio di sessione.
 
-Controllo rapido:
-
-<details>
-<summary>Controlla TLP</summary>
-
-```bash
-systemctl is-active tlp
-sudo tlp-stat -s     # stato, modalità battery/AC
-sudo tlp-stat -b     # batteria e soglie di ricarica
-sudo tlp-stat -p     # CPU, governor, EPP
-```
-
-</details>
 
 Se un altro gestore energetico è installato, TLP non viene toccato: due
 gestori insieme si sovrascriverebbero a vicenda.
