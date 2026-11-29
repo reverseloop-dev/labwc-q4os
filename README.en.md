@@ -1912,7 +1912,7 @@ each entry is counted only once).
 | Documentation changes | **9** |
 | Other / technical notes and maintenance | **27** |
 | Scripts in the repository | **59** |
-| Files in the repository (excluding `.specify/` and `.opencode/`) | **149** |
+| Files in the repository (excluding development artifacts) | **149** |
 | Lines of script code (Bash and Python) | **18.146** |
 | Included themes | **3** |
 
