@@ -221,8 +221,8 @@ the Wayland options and the required decorations.
   and Noctalia; the change is immediate and persists after login and updates
   (`~/.config/labwc/bar-position`).
 - **Wallpapers**: **reverseloop-dev** logo in the center, semi-transparent and
-  tone-on-tone, with the italic **labwc-q4os rebirth** wordmark below it, built
-  into the generator and the three final wallpapers.
+  tone-on-tone, with the **labwc-q4os rebirth** wordmark above it, aligned to
+  the «r», built into the generator and the three final wallpapers.
 - **Updates**: the online version is read from the GitHub API, not from the raw
   branch file that stays in the CDN cache; new releases show up immediately.
 - **Battery indicator**: **Icon** switch next to **Percentage** to show or hide
@@ -276,8 +276,9 @@ Applying it to the login screen asks for the root password only once
 In the center of the background, behind the cards, the **reverseloop-dev
 logo** appears **only once, large and centered**, with **2 cm of margin on the
 left and right**: monochrome, tinted with the theme color (blue `#3b82f6`,
-red `#c0565b`, green `#4d9375`) and very transparent. Below the logo is the
-italic **labwc-q4os rebirth** wordmark. The PNG is generated in
+red `#c0565b`, green `#4d9375`) and very transparent. Above the
+**reverseloop-dev** wordmark is **labwc-q4os rebirth**, aligned to the «r».
+The PNG is generated in
 `/usr/share/labwc-q4os/login-themes/<tema>/logo-pattern.png` with
 `scripts/generate-login-logo.py` (Pillow, same luminance mask as the
 wallpapers, fixed seed per theme: the result is always identical).

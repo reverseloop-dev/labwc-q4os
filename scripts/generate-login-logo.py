@@ -21,7 +21,7 @@ import random
 import sys
 
 try:
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image
 except ImportError:  # pragma: no cover
     print("python3-pil mancante: impossibile generare il logo login.", file=sys.stderr)
     raise SystemExit(1)
@@ -79,26 +79,6 @@ def hex_rgb(value: str) -> tuple[int, int, int]:
         return (255, 255, 255)
 
 
-def find_italic_font(size: int):
-    candidates = [
-        "/usr/share/fonts/truetype/inter/Inter-Italic.ttf",
-        "/usr/share/fonts/opentype/inter/Inter-Italic.otf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf",
-        "/usr/share/fonts/TTF/DejaVuSans-Oblique.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf",
-        "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Italic.ttf",
-        "/usr/share/fonts/truetype/noto/NotoSans-Italic.ttf",
-        "/usr/share/fonts/google-noto-vf/NotoSans-Italic[wght].ttf",
-    ]
-    for path in candidates:
-        if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size)
-            except OSError:
-                continue
-    return ImageFont.load_default(size=size)
-
-
 def monochrome_mask(src: Image.Image) -> Image.Image:
     """Sagoma del logo: scuro -> pieno, chiaro -> trasparente."""
     src = src.convert("RGBA")
@@ -139,36 +119,16 @@ def build_pattern(
     margin = int(round(width * LOGIN_MARGIN_CM * CSS_DPI / 2.54 / 1920))
     max_w = max(1, width - 2 * margin)
     max_h = max(1, height - 2 * margin)
-
-    wordmark = "labwc-q4os rebirth"
-    word_font = find_italic_font(max(16, width // 70))
-    draw = ImageDraw.Draw(canvas)
-    box = draw.textbbox((0, 0), wordmark, font=word_font)
-    word_w = box[2] - box[0]
-    word_h = box[3] - box[1]
-    gap = max(10, width // 120)
-    max_logo_h = max(1, max_h - word_h - gap)
-    scale = min(max_w / mask.width, max_logo_h / mask.height)
+    scale = min(max_w / mask.width, max_h / mask.height)
     logo_w = max(1, int(mask.width * scale))
     logo_h = max(1, int(mask.height * scale))
-    total_h = logo_h + gap + word_h
     x = (width - logo_w) // 2
-    # Leggermente sotto il centro: la scritta resta sotto il logo e non
-    # finisce dietro la card centrale del tema Aurora.
-    y = (height - total_h) // 2 + int(height * 0.07)
+    y = (height - logo_h) // 2
     alpha = 0.08 + rng.random() * 0.07
     logo = tinted_logo(mask, tint, logo_w, alpha)
     canvas.alpha_composite(logo, (x, y))
-    text_x = (width - word_w) // 2 - box[0]
-    text_y = y + logo_h + gap - box[1]
-    rgb = hex_rgb(tint)
-    draw.text((text_x, text_y), wordmark, font=word_font, fill=(*rgb, 96))
     if os.environ.get("LABWC_Q4OS_LOGIN_DEBUG") == "1":
-        print(
-            f"pattern {theme}: 1 logo -> ({x}, {y}, {logo_w}, {logo_h}) "
-            f"+ wordmark {word_w}x{word_h}",
-            file=sys.stderr,
-        )
+        print(f"pattern {theme}: 1 logo -> ({x}, {y}, {logo_w}, {logo_h})", file=sys.stderr)
     return canvas
 
 
