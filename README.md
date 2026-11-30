@@ -1927,6 +1927,12 @@ su YouTube o navigazione web con Chromium o Firefox ESR. Limitare l’ambiente a
 una singola applicazione attiva aiuta a mantenere il sistema snello,
 riducendo i consumi e semplificando l’uso in movimento.
 
+🔋 ***Autonomia ed esperimenti futuri***
+
+L'accoppiata **labwc + cage** abbatte i consumi in background, migliorando drasticamente l'autonomia della batteria sui vecchi laptop.
+
+Esperimento futuro (solo per nerd) e a tempo perso: creare una sessione **ultra-minimale** con solo cage e un menu testuale in shell, azzerando il superfluo **per spingere al massimo** l'efficienza energetica e il risparmio di RAM. Con questa modalità, neanche i vecchi netbook **da 1 GB di RAM** avranno il permesso di andare in pensione. 😊
+
 ## Test e ringraziamenti
 
 I test sono stati fatti sia su una **macchina virtuale** sia su un **PC reale**. 
@@ -1944,12 +1950,6 @@ https://docs.mrchromebox.tech/ — Se invece compri un normale **notebook** o un
 
 L’idea di usare **labwc** (il desktop leggero di questo progetto) viene dai
 consigli di **Riccardo Palombo**: https://www.youtube.com/@RiccardoPalombo
-
-🔋 ***Autonomia ed esperimenti futuri***
-
-L'accoppiata **labwc + cage** abbatte i consumi in background, migliorando drasticamente l'autonomia della batteria sui vecchi laptop.
-
-Esperimento futuro (solo per nerd) e a tempo perso: creare una sessione **ultra-minimale** con solo cage e un menu testuale in shell, azzerando il superfluo **per spingere al massimo** l'efficienza energetica e il risparmio di RAM. Con questa modalità, neanche i vecchi netbook **da 1 GB di RAM** avranno il permesso di andare in pensione. 😊
 
 ---
 
