@@ -6,7 +6,7 @@ in un’opportunità concreta per tutti,<br>
 senza escludere nessuno.</em></h3>
 </div>
 
-# labwc-q4os *rebirth*
+# labwc-q4os *rebirth* 64bit
 
 🇮🇹 **Italiano** · 🇬🇧 [Read this README in English](README.en.md)
 
